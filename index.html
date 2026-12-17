@@ -1,0 +1,3147 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Space Math Shooter - SD Negeri Teratau</title>
+    <style>
+        /* ====================================================================
+           1. RESET, VARIABEL TEMA, & OPTIMASI LAYAR SENTUH IFP 75 INCI
+           (100% Self-Contained CSS Tanpa CDN Eksternal - Zero Network Error)
+           ==================================================================== */
+        :root {
+            --bg-deep: #040712;
+            --bg-panel: rgba(15, 23, 42, 0.88);
+            --bg-card: #0f172a;
+            --border-subtle: #1e293b;
+            --cyan: #22d3ee;
+            --cyan-dark: #0891b2;
+            --rose: #fb7185;
+            --rose-dark: #e11d48;
+            --amber: #fbbf24;
+            --emerald: #10b981;
+            --indigo: #6366f1;
+            --pink: #ec4899;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --font-display: "Segoe UI", Roboto, system-ui, -apple-system, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            background: radial-gradient(ellipse at top, #111b3a 0%, #060a18 58%, #02040a 100%);
+            font-family: var(--font-ui);
+            color: var(--text-main);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .font-display {
+            font-family: var(--font-display);
+            letter-spacing: 0.04em;
+        }
+
+        /* Tombol Arcade 3D Responsif Multi-Touch */
+        .btn-arcade {
+            border: none;
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: transform 0.08s ease, filter 0.12s ease, background-color 0.15s ease;
+            font-family: inherit;
+        }
+
+        .btn-arcade:active {
+            transform: translateY(3px);
+        }
+
+        /* ====================================================================
+           2. HALAMAN BERANDA (MAIN MENU)
+           ==================================================================== */
+        #screen-menu {
+            width: 100%;
+            height: 100dvh;
+            max-width: 1360px;
+            margin: 0 auto;
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 10px;
+            overflow-y: auto;
+        }
+
+        .menu-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .brand-box {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-logo {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #06b6d4, #1d4ed8);
+            border: 1px solid rgba(103, 232, 249, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 6px 18px rgba(6, 182, 212, 0.25);
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: clamp(1.15rem, 2.3vw, 1.65rem);
+            font-weight: 900;
+            background: linear-gradient(90deg, #22d3ee, #e0f2fe, #818cf8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .dev-credit {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: clamp(0.75rem, 1.2vw, 0.88rem);
+            color: #cbd5e1;
+            margin-top: 2px;
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+            box-shadow: 0 0 8px #10b981;
+            flex-shrink: 0;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .util-btn {
+            padding: 8px 12px;
+            border-radius: 12px;
+            background: #1e293b;
+            border: 1px solid #475569;
+            color: #f1f5f9;
+            font-size: 0.82rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .util-btn:hover {
+            background: #334155;
+        }
+
+        .util-btn.dev { color: #fcd34d; }
+        .util-btn.help { color: #67e8f9; }
+        .util-btn.sound { color: #34d399; }
+        .util-btn.fs {
+            background: rgba(49, 46, 129, 0.85);
+            border-color: rgba(99, 102, 241, 0.65);
+            color: #c7d2fe;
+        }
+
+        .menu-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-height: 0;
+        }
+
+        .top-row-grid {
+            display: grid;
+            grid-template-columns: 1.35fr 1fr;
+            gap: 12px;
+        }
+
+        .bottom-row-grid {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 340px 1fr;
+            gap: 12px;
+            min-height: 0;
+        }
+
+        @media (max-width: 960px) {
+            .top-row-grid,
+            .bottom-row-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .section-label {
+            text-align: center;
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .mode-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .mode-card {
+            padding: 10px;
+            border-radius: 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            background: #1e293b;
+            border: 2px solid #334155;
+            box-shadow: 0 4px 0 #0f172a;
+            color: #cbd5e1;
+        }
+
+        .mode-card.active-solo {
+            background: linear-gradient(180deg, #2563eb, #1d4ed8);
+            border-color: #67e8f9;
+            box-shadow: 0 4px 0 #1e3a8a;
+            color: #ffffff;
+        }
+
+        .mode-card.active-duel {
+            background: linear-gradient(180deg, #e11d48, #be123c);
+            border-color: #fda4af;
+            box-shadow: 0 4px 0 #881337;
+            color: #ffffff;
+        }
+
+        .name-inputs-wrap {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .input-pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #020617;
+            border-radius: 12px;
+            padding: 8px 12px;
+        }
+
+        .input-pill.p1 { border: 1.5px solid rgba(34, 211, 238, 0.65); }
+        .input-pill.p2 { border: 1.5px solid rgba(251, 113, 133, 0.65); }
+
+        .input-pill span {
+            font-size: 0.74rem;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .input-pill input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #ffffff;
+            font-size: 0.95rem;
+            font-weight: 700;
+            font-family: inherit;
+        }
+
+        .diff-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .choice-btn {
+            padding: 9px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            background: #1e293b;
+            color: #cbd5e1;
+            border: 2px solid #334155;
+            box-shadow: 0 3px 0 #0f172a;
+        }
+
+        .choice-btn.active-diff {
+            background: #10b981;
+            color: #022c22;
+            border-color: #6ee7b7;
+            box-shadow: 0 3px 0 #065f46;
+        }
+
+        .choice-btn.active-arena {
+            background: #4f46e5;
+            color: #ffffff;
+            border-color: #a5b4fc;
+            box-shadow: 0 3px 0 #312e81;
+        }
+
+        .rules-summary {
+            background: rgba(2, 6, 23, 0.9);
+            border: 1px solid #1e293b;
+            border-radius: 12px;
+            padding: 9px 11px;
+            font-size: 0.76rem;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            margin-top: auto;
+        }
+
+        .rule-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .topics-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            gap: 8px;
+        }
+
+        .topic-badge {
+            font-size: 0.75rem;
+            font-weight: 800;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: rgba(236, 72, 153, 0.2);
+            border: 1px solid rgba(244, 114, 182, 0.45);
+            color: #f9a8d4;
+        }
+
+        #topics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 7px;
+            overflow-y: auto;
+            padding-right: 4px;
+            max-height: 255px;
+        }
+
+        @media (max-width: 720px) {
+            #topics-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        .topic-btn {
+            padding: 9px 6px;
+            border-radius: 11px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            background: #1e293b;
+            color: #e2e8f0;
+            border: 1.5px solid #334155;
+            box-shadow: 0 3px 0 #0f172a;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .topic-btn:hover {
+            background: #334155;
+        }
+
+        .topic-btn.active-topic {
+            background: linear-gradient(90deg, #ec4899, #f43f5e);
+            color: #ffffff;
+            border-color: #fbcfe8;
+            box-shadow: 0 3px 0 #9d174d;
+        }
+
+        .start-btn {
+            width: 100%;
+            padding: 13px 18px;
+            border-radius: 16px;
+            background: linear-gradient(90deg, #10b981, #22c55e, #14b8a6);
+            border: 2px solid #a7f3d0;
+            box-shadow: 0 5px 0 #065f46;
+            color: #ffffff;
+            font-size: clamp(1.1rem, 2vw, 1.45rem);
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+        }
+
+        /* ====================================================================
+           3. ARENA PERMAINAN (HYBRID DOM/SVG + CANVAS - 100dvh LOCKED)
+           ==================================================================== */
+        #screen-game {
+            width: 100%;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            background: #02040a;
+            overflow: hidden;
+        }
+
+        .game-hud {
+            height: 54px;
+            background: #030712;
+            border-bottom: 1px solid #1e293b;
+            padding: 0 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-shrink: 0;
+            z-index: 30;
+        }
+
+        .hud-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .hud-pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            min-width: 0;
+        }
+
+        .hud-pill.p1 {
+            background: rgba(8, 51, 68, 0.72);
+            border: 1px solid rgba(34, 211, 238, 0.5);
+        }
+
+        .hud-pill.p2 {
+            background: rgba(76, 5, 25, 0.72);
+            border: 1px solid rgba(251, 113, 133, 0.5);
+        }
+
+        .hud-timer-box {
+            background: #0f172a;
+            border: 2px solid rgba(34, 211, 238, 0.7);
+            padding: 3px 16px;
+            border-radius: 12px;
+            box-shadow: 0 0 14px rgba(6, 182, 212, 0.32);
+            flex-shrink: 0;
+        }
+
+        #hud-timer {
+            font-size: clamp(1.05rem, 2vw, 1.45rem);
+            font-weight: 900;
+            color: #67e8f9;
+            letter-spacing: 0.08em;
+        }
+
+        .timer-danger {
+            color: #fb7185 !important;
+            animation: pulseOpacity 0.8s infinite alternate;
+        }
+
+        @keyframes pulseOpacity {
+            from { opacity: 1; }
+            to { opacity: 0.45; }
+        }
+
+        #arena-split-wrapper {
+            flex: 1;
+            display: flex;
+            width: 100%;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .player-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            min-width: 0;
+            position: relative;
+        }
+
+        #panel-p1 {
+            border-right: 1px solid #1e293b;
+        }
+
+        .space-field {
+            flex: 1;
+            position: relative;
+            width: 100%;
+            min-height: 0;
+            overflow: hidden;
+            background: #030612;
+        }
+
+        .fx-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .meteor-layer {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 15;
+        }
+
+        /* Batu Meteor DOM/SVG dengan Hitbox Akurat untuk IFP 75 Inci */
+        .meteor-node {
+            position: absolute;
+            width: 82px;
+            height: 82px;
+            transform: translate(-50%, -50%);
+            cursor: pointer;
+            touch-action: manipulation;
+            z-index: 16;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .meteor-node.arena-luas {
+            width: 72px;
+            height: 72px;
+        }
+
+        .meteor-node:active {
+            transform: translate(-50%, -50%) scale(0.93);
+        }
+
+        .question-pill {
+            position: absolute;
+            padding: 3px 7px;
+            border-radius: 7px;
+            background: rgba(2, 6, 23, 0.94);
+            border: 1.5px solid rgba(100, 116, 139, 0.75);
+            font-weight: 900;
+            color: #ffffff;
+            white-space: nowrap;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.85);
+            pointer-events: none;
+        }
+
+        @keyframes spinTarget {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .target-reticle-ring {
+            animation: spinTarget 4s linear infinite;
+            transform-origin: 50% 50%;
+        }
+
+        /* Pesawat Tempur DOM/SVG di Bagian Bawah Arena (100% Selalu Terlihat) */
+        .spaceship-unit {
+            position: absolute;
+            bottom: 8px;
+            width: 66px;
+            height: 80px;
+            transform: translateX(-50%);
+            transition: left 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+            z-index: 20;
+            pointer-events: none;
+        }
+
+        .spaceship-unit.arena-luas {
+            width: 58px;
+            height: 70px;
+        }
+
+        @keyframes thrusterPulse {
+            0%, 100% { transform: scaleY(1); opacity: 0.95; }
+            50% { transform: scaleY(1.26); opacity: 0.75; }
+        }
+
+        .ship-flame {
+            transform-origin: 50% 0%;
+            animation: thrusterPulse 0.15s infinite ease-in-out;
+        }
+
+        /* ====================================================================
+           EFEK PESAWAT BERWARNA MERAH SAAT MENABRAK BENDA KERAS DI MONCONG
+           ==================================================================== */
+        .ship-red-overlay {
+            opacity: 0;
+            transition: opacity 0.08s ease;
+        }
+
+        .spaceship-unit.is-crashing .ship-red-overlay {
+            opacity: 0.92;
+        }
+
+        @keyframes hardCrashShake {
+            0%   { transform: translateX(-50%) translateY(0) scale(1); }
+            15%  { transform: translateX(calc(-50% - 8px)) translateY(6px) scale(1.08); }
+            35%  { transform: translateX(calc(-50% + 8px)) translateY(4px) scale(1.05); }
+            55%  { transform: translateX(calc(-50% - 5px)) translateY(2px) scale(1.02); }
+            75%  { transform: translateX(calc(-50% + 4px)) translateY(1px) scale(1); }
+            100% { transform: translateX(-50%) translateY(0) scale(1); }
+        }
+
+        .spaceship-unit.is-crashing {
+            filter: drop-shadow(0 0 22px #ff1e1e) drop-shadow(0 0 10px #dc2626);
+            animation: hardCrashShake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+        }
+
+        @keyframes arenaDamageFlash {
+            0% { background-color: rgba(220, 38, 38, 0.36); }
+            100% { background-color: transparent; }
+        }
+
+        .arena-hit-flash {
+            animation: arenaDamageFlash 0.42s ease-out;
+        }
+
+        /* Banner Persiapan & Freeze */
+        .prep-overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 25;
+            padding: 16px;
+            pointer-events: none;
+        }
+
+        .prep-card {
+            background: rgba(15, 23, 42, 0.92);
+            border: 2px solid #22d3ee;
+            padding: 14px 22px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 0 28px rgba(34, 211, 238, 0.35);
+            animation: pulseOpacity 0.7s infinite alternate;
+        }
+
+        .prep-card.p2 {
+            border-color: #fb7185;
+            box-shadow: 0 0 28px rgba(251, 113, 133, 0.35);
+        }
+
+        .freeze-banner {
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 25;
+            background: rgba(14, 165, 233, 0.25);
+            border: 1px solid #38bdf8;
+            padding: 3px 12px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: #bae6fd;
+            pointer-events: none;
+        }
+
+        /* Panel Kokpit Bawah & Keypad */
+        .cockpit-panel {
+            background: #070d1c;
+            padding: 8px;
+            flex-shrink: 0;
+            z-index: 20;
+        }
+
+        .cockpit-panel.p1 { border-top: 2px solid rgba(34, 211, 238, 0.8); }
+        .cockpit-panel.p2 { border-top: 2px solid rgba(251, 113, 133, 0.8); }
+
+        .cockpit-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: #0f172a;
+            border-radius: 12px;
+            padding: 6px 12px;
+            margin-bottom: 7px;
+        }
+
+        .cockpit-bar.p1 { border: 1px solid rgba(34, 211, 238, 0.55); }
+        .cockpit-bar.p2 { border: 1px solid rgba(251, 113, 133, 0.55); }
+
+        .answer-box {
+            min-width: 84px;
+            height: 38px;
+            padding: 0 10px;
+            background: #020617;
+            border: 2px solid #fbbf24;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            font-weight: 900;
+            color: #fcd34d;
+        }
+
+        .keypad-grid {
+            display: grid;
+            gap: 6px;
+        }
+
+        .keypad-grid.solo {
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            max-width: 880px;
+            margin: 0 auto;
+        }
+
+        .keypad-grid.duel {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .keypad-btn,
+        .keypad-del,
+        .keypad-fire {
+            border-radius: 10px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: transform 0.06s ease;
+        }
+
+        .keypad-grid.solo .keypad-btn,
+        .keypad-grid.solo .keypad-del,
+        .keypad-grid.solo .keypad-fire {
+            height: 48px;
+            font-size: 1.25rem;
+        }
+
+        .keypad-grid.solo .keypad-del,
+        .keypad-grid.solo .keypad-fire {
+            font-size: 0.92rem;
+        }
+
+        .keypad-grid.duel .keypad-btn,
+        .keypad-grid.duel .keypad-del,
+        .keypad-grid.duel .keypad-fire {
+            height: 42px;
+            font-size: 1.15rem;
+        }
+
+        .keypad-grid.duel .keypad-del,
+        .keypad-grid.duel .keypad-fire {
+            font-size: 0.82rem;
+        }
+
+        .keypad-btn {
+            background: linear-gradient(180deg, #1e293b, #0f172a);
+            border: 2px solid #f59e0b;
+            box-shadow: 0 3px 0 #92400e;
+            color: #fbbf24;
+        }
+
+        .keypad-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 0 0 #92400e;
+            background: #334155;
+        }
+
+        .keypad-del {
+            background: linear-gradient(180deg, #e11d48, #be123c);
+            border: 2px solid #fda4af;
+            box-shadow: 0 3px 0 #881337;
+            color: #ffffff;
+        }
+
+        .keypad-del:active {
+            transform: translateY(3px);
+            box-shadow: 0 0 0 #881337;
+        }
+
+        .keypad-fire {
+            background: linear-gradient(180deg, #10b981, #059669);
+            border: 2px solid #6ee7b7;
+            box-shadow: 0 3px 0 #065f46;
+            color: #ffffff;
+        }
+
+        .keypad-fire:active {
+            transform: translateY(3px);
+            box-shadow: 0 0 0 #065f46;
+        }
+
+        .keypad-minus-solo {
+            grid-column: span 6;
+            height: 32px !important;
+            font-size: 0.85rem !important;
+            color: #67e8f9;
+            border-color: #06b6d4;
+            box-shadow: 0 2px 0 #155e75;
+        }
+
+        .keypad-minus-duel {
+            grid-column: span 3;
+            height: 30px !important;
+            font-size: 0.8rem !important;
+            color: #67e8f9;
+            border-color: #06b6d4;
+            box-shadow: 0 2px 0 #155e75;
+        }
+
+        @keyframes shakeBox {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+
+        .animate-shake {
+            animation: shakeBox 0.32s ease-in-out;
+        }
+
+        @keyframes floatUpFade {
+            0% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -44px) scale(1.12); }
+        }
+
+        .floating-popup {
+            position: absolute;
+            pointer-events: none;
+            z-index: 30;
+            font-weight: 900;
+            font-size: 0.85rem;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
+            animation: floatUpFade 0.9s forwards ease-out;
+            white-space: nowrap;
+        }
+
+        /* ====================================================================
+           4. MODAL & LAYAR HASIL AKHIR (GAME OVER / PODIUM PEMENANG)
+           ==================================================================== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: rgba(2, 6, 23, 0.88);
+            backdrop-filter: blur(6px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-card {
+            background: #0f172a;
+            border: 2px solid rgba(34, 211, 238, 0.55);
+            border-radius: 22px;
+            width: 100%;
+            max-width: 560px;
+            padding: 24px;
+            box-shadow: 0 24px 50px rgba(0, 0, 0, 0.75);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .results-grid.solo {
+            grid-template-columns: 1fr;
+            max-width: 400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        @media (max-width: 600px) {
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .stat-card {
+            background: #020617;
+            border: 2px solid #1e293b;
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.88rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===================================================================== -->
+    <!-- 1. HALAMAN BERANDA & PENGATURAN (MAIN MENU)                           -->
+    <!-- ===================================================================== -->
+    <div id="screen-menu">
+        <header class="menu-header">
+            <div class="brand-box">
+                <div class="brand-logo">🚀</div>
+                <div>
+                    <h1 class="brand-title font-display">SPACE MATH SHOOTER</h1>
+                    <div class="dev-credit">
+                        <span class="pulse-dot"></span>
+                        <span>Developer: <strong style="color:#fcd34d;">Syahrani Awank</strong> — <strong style="color:#67e8f9;">SD Negeri Teratau</strong></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <button type="button" onclick="toggleModal('modal-dev', true)" class="btn-arcade util-btn dev">
+                    <span>👨‍🏫</span> <span>Profil Developer</span>
+                </button>
+                <button type="button" onclick="toggleModal('modal-help', true)" class="btn-arcade util-btn help">
+                    <span>❓</span> <span>Cara Main</span>
+                </button>
+                <button type="button" onclick="SoundEngine.toggleMute()" class="btn-arcade util-btn sound" title="Suara On/Off">
+                    <span class="sound-icon-label">🔊</span> <span>Suara</span>
+                </button>
+                <button type="button" onclick="toggleFullscreen()" class="btn-arcade util-btn fs" title="Layar Penuh IFP">
+                    <span>⛶</span> <span>Layar Penuh</span>
+                </button>
+            </div>
+        </header>
+
+        <main class="menu-main">
+            <!-- Baris Atas: Mode Permainan & Input Nama Pemain -->
+            <div class="top-row-grid">
+                <div class="panel-card">
+                    <div class="section-label" style="color:#22d3ee;">PILIH MODE PERMAINAN</div>
+                    <div class="mode-grid">
+                        <button type="button" id="mode-solo" onclick="selectMode('solo')" class="btn-arcade mode-card active-solo">
+                            <span style="font-size:1.5rem;">👨‍🚀</span>
+                            <span class="font-display" style="font-weight:900; font-size:0.95rem;">SENDIRI</span>
+                            <span style="font-size:0.72rem; opacity:0.9;">1 Pemain • Misi Tunggal</span>
+                        </button>
+
+                        <button type="button" id="mode-duel" onclick="selectMode('duel')" class="btn-arcade mode-card">
+                            <span style="font-size:1.5rem;">🚀🆚🚀</span>
+                            <span class="font-display" style="font-weight:900; font-size:0.95rem;">DUEL (2)</span>
+                            <span style="font-size:0.72rem; opacity:0.85;">Layar Belah • Multi-Touch IFP</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="panel-card">
+                    <div class="section-label" style="color:#fbbf24;">NAMA PEMAIN / KAPTEN</div>
+                    <div class="name-inputs-wrap">
+                        <div class="input-pill p1">
+                            <span style="color:#22d3ee;">PEMAIN 1:</span>
+                            <input id="input-p1-name" type="text" maxlength="16" value="Kapten 1" placeholder="Ketik nama pemain 1...">
+                        </div>
+                        <div id="input-p2-wrapper" class="input-pill p2 hidden">
+                            <span style="color:#fb7185;">PEMAIN 2:</span>
+                            <input id="input-p2-name" type="text" maxlength="16" value="Kapten 2" placeholder="Ketik nama pemain 2...">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Baris Bawah: Kesulitan, Ukuran Arena, & 20 Materi Matematika -->
+            <div class="bottom-row-grid">
+                <div class="panel-card" style="gap:10px;">
+                    <div>
+                        <div class="section-label" style="color:#34d399;">TINGKAT KESULITAN</div>
+                        <div class="diff-grid">
+                            <button type="button" id="diff-mudah" onclick="selectDifficulty('mudah')" class="btn-arcade choice-btn active-diff">MUDAH</button>
+                            <button type="button" id="diff-sedang" onclick="selectDifficulty('sedang')" class="btn-arcade choice-btn">SEDANG</button>
+                            <button type="button" id="diff-sulit" onclick="selectDifficulty('sulit')" class="btn-arcade choice-btn">SULIT</button>
+                            <button type="button" id="diff-extreme" onclick="selectDifficulty('extreme')" class="btn-arcade choice-btn">EXTREME</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="section-label" style="color:#818cf8;">UKURAN ARENA</div>
+                        <div class="diff-grid">
+                            <button type="button" id="arena-normal" onclick="selectArenaSize('normal')" class="btn-arcade choice-btn active-arena">NORMAL</button>
+                            <button type="button" id="arena-luas" onclick="selectArenaSize('luas')" class="btn-arcade choice-btn">LUAS</button>
+                        </div>
+                    </div>
+
+                    <div class="rules-summary">
+                        <div class="rule-row">
+                            <span style="color:#94a3b8;">⏱️ Durasi Misi:</span>
+                            <strong style="color:#22d3ee;">05:00 Menit</strong>
+                        </div>
+                        <div class="rule-row">
+                            <span style="color:#94a3b8;">❤️ Perisai Pesawat:</span>
+                            <strong style="color:#fb7185;">5 Nyawa (5x Benturan)</strong>
+                        </div>
+                        <div class="rule-row">
+                            <span style="color:#94a3b8;">🏆 Pemenang:</span>
+                            <strong style="color:#34d399;">Jawaban Benar Terbanyak</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel-card" style="min-height:0;">
+                    <div class="topics-header">
+                        <span class="section-label" style="color:#f472b6; margin-bottom:0;">PILIH MATERI MATEMATIKA (20 TOPIK)</span>
+                        <span id="selected-topic-badge" class="topic-badge">Penjumlahan</span>
+                    </div>
+                    <div id="topics-grid"></div>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <button type="button" onclick="startGame()" class="btn-arcade start-btn font-display">
+                <span>🚀</span>
+                <span>MULAI</span>
+                <span>⭐</span>
+            </button>
+        </footer>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 2. ARENA PERMAINAN (HYBRID DOM/SVG + CANVAS)                          -->
+    <!-- ===================================================================== -->
+    <div id="screen-game" class="hidden">
+        <!-- HUD Atas -->
+        <header class="game-hud">
+            <div class="hud-group">
+                <button type="button" onclick="toggleModal('modal-quit', true)" class="btn-arcade util-btn" style="padding:6px 10px;" title="Kembali ke Beranda">
+                    ⬅
+                </button>
+                <div class="hud-pill p1">
+                    <strong id="hud-p1-name" style="color:#67e8f9; max-width:110px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Kapten 1</strong>
+                    <strong id="hud-p1-score" style="color:#fbbf24; font-size:0.95rem;">0</strong>
+                    <span id="hud-p1-correct" style="color:#34d399; font-weight:800; font-size:0.78rem;">(0✓)</span>
+                    <span id="hud-p1-lives" style="letter-spacing:-1px; font-size:0.85rem;" title="Sisa Perisai Pesawat">❤️❤️❤️❤️❤️</span>
+                </div>
+            </div>
+
+            <div class="hud-timer-box">
+                <span id="hud-timer" class="font-display">05:00</span>
+            </div>
+
+            <div class="hud-group">
+                <div id="hud-solo-topic" class="hud-pill" style="background:#0f172a; border:1px solid #334155; color:#f9a8d4; font-weight:700; font-size:0.8rem;">
+                    <span>📚</span>
+                    <span id="hud-topic-label">Penjumlahan</span>
+                </div>
+
+                <div id="hud-p2-box" class="hud-pill p2 hidden">
+                    <span id="hud-p2-lives" style="letter-spacing:-1px; font-size:0.85rem;" title="Sisa Perisai Pesawat">❤️❤️❤️❤️❤️</span>
+                    <span id="hud-p2-correct" style="color:#34d399; font-weight:800; font-size:0.78rem;">(0✓)</span>
+                    <strong id="hud-p2-score" style="color:#fbbf24; font-size:0.95rem;">0</strong>
+                    <strong id="hud-p2-name" style="color:#fda4af; max-width:110px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Kapten 2</strong>
+                </div>
+
+                <button type="button" onclick="SoundEngine.toggleMute()" class="btn-arcade util-btn" style="padding:6px 10px;" title="Suara">
+                    <span class="sound-icon-label">🔊</span>
+                </button>
+                <button type="button" onclick="toggleFullscreen()" class="btn-arcade util-btn fs" style="padding:6px 10px;" title="Layar Penuh">
+                    ⛶
+                </button>
+            </div>
+        </header>
+
+        <!-- Kontainer Split / Single Arena -->
+        <div id="arena-split-wrapper">
+            <!-- ==================== SISI PEMAIN 1 ==================== -->
+            <section id="panel-p1" class="player-panel">
+                <div id="space-field-1" class="space-field">
+                    <canvas id="fx-canvas-1" class="fx-canvas"></canvas>
+                    <div id="meteor-layer-1" class="meteor-layer"></div>
+
+                    <!-- Banner Jeda Persiapan Awal 2,5 Detik -->
+                    <div id="prep-banner-1" class="prep-overlay hidden">
+                        <div class="prep-card">
+                            <div class="font-display" style="font-weight:900; font-size:1.1rem; color:#67e8f9;">BERSIAP!</div>
+                            <div style="font-size:0.85rem; font-weight:800; color:#fcd34d; margin-top:3px;">GELOMBANG METEOR SEGERA TIBA...</div>
+                        </div>
+                    </div>
+
+                    <div id="freeze-banner-1" class="freeze-banner hidden">❄️ METEOR MEMBEKU!</div>
+
+                    <!-- Pesawat Tempur SVG Pemain 1 (Dengan Lapisan Merah Benturan Keras) -->
+                    <div id="ship-1" class="spaceship-unit" style="left: 50%;">
+                        <svg viewBox="0 0 64 76" width="100%" height="100%" style="overflow:visible; filter:drop-shadow(0 0 8px rgba(34,211,238,0.5));">
+                            <polygon class="ship-flame" points="25,58 39,58 32,76" fill="#38bdf8"/>
+                            <polygon class="ship-flame" points="28,58 36,58 32,70" fill="#e0f2fe"/>
+                            <circle cx="16" cy="59" r="3.5" fill="#fbbf24"/>
+                            <circle cx="48" cy="59" r="3.5" fill="#fbbf24"/>
+                            <!-- Sayap & Badan Utama -->
+                            <polygon points="6,54 32,24 58,54" fill="#0284c7" stroke="#38bdf8" stroke-width="1.5"/>
+                            <rect x="13" y="34" width="6" height="23" rx="2" fill="#cbd5e1"/>
+                            <rect x="45" y="34" width="6" height="23" rx="2" fill="#cbd5e1"/>
+                            <path d="M32 4 C42 18, 43 40, 42 57 L22 57 C21 40, 22 18, 32 4 Z" fill="#f8fafc"/>
+                            <path d="M32 4 C37 11, 39 17, 40 21 L24 21 C25 17, 27 11, 32 4 Z" fill="#ef4444"/>
+                            <ellipse cx="32" cy="31" rx="4.5" ry="6.5" fill="#0ea5e9" stroke="#bae6fd" stroke-width="1"/>
+                            <!-- Lapisan Merah Menyala Saat Menabrak Benda Keras -->
+                            <g class="ship-red-overlay">
+                                <polygon points="6,54 32,24 58,54" fill="#dc2626" stroke="#fca5a5" stroke-width="2"/>
+                                <rect x="13" y="34" width="6" height="23" rx="2" fill="#ef4444"/>
+                                <rect x="45" y="34" width="6" height="23" rx="2" fill="#ef4444"/>
+                                <path d="M32 4 C42 18, 43 40, 42 57 L22 57 C21 40, 22 18, 32 4 Z" fill="#ef4444" stroke="#fee2e2" stroke-width="1.5"/>
+                                <ellipse cx="32" cy="31" rx="4.5" ry="6.5" fill="#991b1b" stroke="#fecaca" stroke-width="1"/>
+                            </g>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Panel Kokpit Bawah P1 -->
+                <div class="cockpit-panel p1">
+                    <div id="cockpit-box-1" class="cockpit-bar p1">
+                        <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+                            <span style="font-size:0.72rem; font-weight:800; color:#22d3ee;">BIDIKAN:</span>
+                            <span id="q-display-1" style="font-weight:900; font-size:1.1rem; color:#ffffff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Bersiap...</span>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                            <span style="color:#94a3b8; font-weight:900; font-size:1.1rem;">=</span>
+                            <div id="ans-display-1" class="answer-box">?</div>
+                        </div>
+                    </div>
+                    <div id="keypad-1" class="keypad-grid solo"></div>
+                </div>
+            </section>
+
+            <!-- ==================== SISI PEMAIN 2 (MODE DUEL) ==================== -->
+            <section id="panel-p2" class="player-panel hidden">
+                <div id="space-field-2" class="space-field">
+                    <canvas id="fx-canvas-2" class="fx-canvas"></canvas>
+                    <div id="meteor-layer-2" class="meteor-layer"></div>
+
+                    <!-- Banner Jeda Persiapan Awal P2 -->
+                    <div id="prep-banner-2" class="prep-overlay hidden">
+                        <div class="prep-card p2">
+                            <div class="font-display" style="font-weight:900; font-size:1.1rem; color:#fda4af;">BERSIAP!</div>
+                            <div style="font-size:0.85rem; font-weight:800; color:#fcd34d; margin-top:3px;">GELOMBANG METEOR SEGERA TIBA...</div>
+                        </div>
+                    </div>
+
+                    <div id="freeze-banner-2" class="freeze-banner hidden">❄️ METEOR MEMBEKU!</div>
+
+                    <!-- Pesawat Tempur SVG Pemain 2 -->
+                    <div id="ship-2" class="spaceship-unit" style="left: 50%;">
+                        <svg viewBox="0 0 64 76" width="100%" height="100%" style="overflow:visible; filter:drop-shadow(0 0 8px rgba(244,63,94,0.5));">
+                            <polygon class="ship-flame" points="25,58 39,58 32,76" fill="#fb7185"/>
+                            <polygon class="ship-flame" points="28,58 36,58 32,70" fill="#ffe4e6"/>
+                            <circle cx="16" cy="59" r="3.5" fill="#fbbf24"/>
+                            <circle cx="48" cy="59" r="3.5" fill="#fbbf24"/>
+                            <polygon points="6,54 32,24 58,54" fill="#be185d" stroke="#f472b6" stroke-width="1.5"/>
+                            <rect x="13" y="34" width="6" height="23" rx="2" fill="#cbd5e1"/>
+                            <rect x="45" y="34" width="6" height="23" rx="2" fill="#cbd5e1"/>
+                            <path d="M32 4 C42 18, 43 40, 42 57 L22 57 C21 40, 22 18, 32 4 Z" fill="#f8fafc"/>
+                            <path d="M32 4 C37 11, 39 17, 40 21 L24 21 C25 17, 27 11, 32 4 Z" fill="#d946ef"/>
+                            <ellipse cx="32" cy="31" rx="4.5" ry="6.5" fill="#f43f5e" stroke="#fecdd3" stroke-width="1"/>
+                            <!-- Lapisan Merah Menyala Saat Menabrak Benda Keras -->
+                            <g class="ship-red-overlay">
+                                <polygon points="6,54 32,24 58,54" fill="#dc2626" stroke="#fca5a5" stroke-width="2"/>
+                                <rect x="13" y="34" width="6" height="23" rx="2" fill="#ef4444"/>
+                                <rect x="45" y="34" width="6" height="23" rx="2" fill="#ef4444"/>
+                                <path d="M32 4 C42 18, 43 40, 42 57 L22 57 C21 40, 22 18, 32 4 Z" fill="#ef4444" stroke="#fee2e2" stroke-width="1.5"/>
+                                <ellipse cx="32" cy="31" rx="4.5" ry="6.5" fill="#991b1b" stroke="#fecaca" stroke-width="1"/>
+                            </g>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Panel Kokpit Bawah P2 -->
+                <div class="cockpit-panel p2">
+                    <div id="cockpit-box-2" class="cockpit-bar p2">
+                        <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+                            <span style="font-size:0.72rem; font-weight:800; color:#fb7185;">BIDIKAN:</span>
+                            <span id="q-display-2" style="font-weight:900; font-size:1.1rem; color:#ffffff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Bersiap...</span>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                            <span style="color:#94a3b8; font-weight:900; font-size:1.1rem;">=</span>
+                            <div id="ans-display-2" class="answer-box">?</div>
+                        </div>
+                    </div>
+                    <div id="keypad-2" class="keypad-grid duel"></div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 3. LAYAR HASIL AKHIR & PODIUM PEMENANG / GAME OVER                    -->
+    <!-- ===================================================================== -->
+    <div id="screen-gameover" class="modal-backdrop hidden">
+        <div class="modal-card" style="max-width:660px; text-align:center;">
+            <div>
+                <span id="gameover-badge" style="display:inline-block; padding:5px 14px; border-radius:999px; background:rgba(245,158,11,0.2); border:1px solid rgba(251,191,36,0.55); color:#fcd34d; font-size:0.75rem; font-weight:800;">
+                    ⏱️ WAKTU 05:00 SELESAI
+                </span>
+            </div>
+
+            <h2 id="winner-headline" class="font-display" style="font-size:clamp(1.4rem, 3vw, 2.1rem); font-weight:900; color:#fde047;">
+                🏆 MISI SELESAI!
+            </h2>
+
+            <div id="results-container" class="results-grid" style="text-align:left;"></div>
+
+            <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:4px;">
+                <button type="button" onclick="startGame()" class="btn-arcade" style="flex:1; min-width:160px; padding:13px; border-radius:14px; background:linear-gradient(90deg, #10b981, #0d9488); border:2px solid #6ee7b7; box-shadow:0 4px 0 #065f46; color:#ffffff; font-weight:900; font-size:0.95rem;">
+                    🔄 MAIN LAGI
+                </button>
+                <button type="button" onclick="returnToMenu()" class="btn-arcade" style="flex:1; min-width:160px; padding:13px; border-radius:14px; background:#1e293b; border:2px solid #475569; box-shadow:0 4px 0 #0f172a; color:#e2e8f0; font-weight:900; font-size:0.95rem;">
+                    🏠 BERANDA
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL PROFIL DEVELOPER                                                -->
+    <!-- ===================================================================== -->
+    <div id="modal-dev" class="modal-backdrop hidden">
+        <div class="modal-card" style="max-width:440px; text-align:center; border-color:rgba(245,158,11,0.55);">
+            <div style="width:60px; height:60px; margin:0 auto; border-radius:16px; background:linear-gradient(135deg, #fbbf24, #ea580c); display:flex; align-items:center; justify-content:center; font-size:30px;">
+                👨‍🏫
+            </div>
+            <div>
+                <h3 class="font-display" style="font-weight:900; font-size:1.15rem; color:#fcd34d;">PROFIL PENGEMBANG</h3>
+                <p style="font-size:0.78rem; color:#94a3b8; margin-top:2px;">Media Pembelajaran Interaktif Matematika</p>
+            </div>
+            <div style="background:#020617; border:1px solid #1e293b; border-radius:14px; padding:14px; text-align:left; display:flex; flex-direction:column; gap:8px; font-size:0.86rem;">
+                <div style="display:flex; justify-content:space-between;">
+                    <span style="color:#94a3b8;">Nama Developer:</span>
+                    <strong style="color:#ffffff;">Syahrani Awank</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between;">
+                    <span style="color:#94a3b8;">Instansi / Sekolah:</span>
+                    <strong style="color:#67e8f9;">SD Negeri Teratau</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between;">
+                    <span style="color:#94a3b8;">Perangkat Optimal:</span>
+                    <strong style="color:#34d399;">IFP 75 Inci / Layar Sentuh / PC</strong>
+                </div>
+            </div>
+            <button type="button" onclick="toggleModal('modal-dev', false)" class="btn-arcade" style="width:100%; padding:11px; border-radius:12px; background:#f59e0b; color:#020617; font-weight:900; font-size:0.9rem;">
+                TUTUP
+            </button>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL CARA BERMAIN                                                    -->
+    <!-- ===================================================================== -->
+    <div id="modal-help" class="modal-backdrop hidden">
+        <div class="modal-card" style="max-width:500px;">
+            <h3 class="font-display" style="font-weight:900; font-size:1.15rem; color:#67e8f9; text-align:center;">🚀 CARA BERMAIN</h3>
+            <ol style="padding-left:20px; display:flex; flex-direction:column; gap:10px; font-size:0.88rem; color:#e2e8f0; line-height:1.45;">
+                <li><strong style="color:#fcd34d;">Sentuh/Klik Batu Meteor:</strong> Pilih batu meteor mana saja yang turun. Pesawat tempur otomatis bergeser lurus di bawah batu tersebut dan soalnya muncul di panel kokpit.</li>
+                <li><strong style="color:#67e8f9;">Ketik Jawaban:</strong> Masukkan hasil hitungan menggunakan keypad angka di layar (atau keyboard di PC).</li>
+                <li><strong style="color:#34d399;">Tekan TEMBAK:</strong> Jika jawaban benar, pesawat menembakkan peluru bulat kecil warna putih bercahaya yang menghancurkan batu meteor!</li>
+                <li><strong style="color:#fda4af;">Lindungi Moncong Pesawat (5 Nyawa):</strong> Jika batu menyentuh ujung depan pesawat, pesawat menyala merah dengan dentuman keras. 5 kali tertabrak akan meledakkan pesawat dan memicu <strong>Game Over</strong>.</li>
+            </ol>
+            <button type="button" onclick="toggleModal('modal-help', false)" class="btn-arcade" style="width:100%; padding:11px; border-radius:12px; background:#06b6d4; color:#020617; font-weight:900; font-size:0.9rem;">
+                MENGERTI & SIAP!
+            </button>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL KONFIRMASI KELUAR                                               -->
+    <!-- ===================================================================== -->
+    <div id="modal-quit" class="modal-backdrop hidden">
+        <div class="modal-card" style="max-width:380px; text-align:center; border-color:rgba(244,63,94,0.55);">
+            <div style="font-size:2.4rem;">⚠️</div>
+            <h3 class="font-display" style="font-weight:900; font-size:1.1rem; color:#ffffff;">Keluar ke Beranda?</h3>
+            <p style="font-size:0.84rem; color:#cbd5e1;">Pertempuran yang sedang berlangsung akan dihentikan.</p>
+            <div style="display:flex; gap:10px;">
+                <button type="button" onclick="toggleModal('modal-quit', false)" class="btn-arcade" style="flex:1; padding:11px; border-radius:12px; background:#1e293b; color:#e2e8f0; font-weight:800;">
+                    Lanjut Main
+                </button>
+                <button type="button" onclick="quitConfirmed()" class="btn-arcade" style="flex:1; padding:11px; border-radius:12px; background:#e11d48; color:#ffffff; font-weight:800;">
+                    Ya, Keluar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT ENGINE: AUDIO SINTETIS, 20 MATERI, & HYBRID GAMEPLAY       -->
+    <!-- ===================================================================== -->
+    <script>
+        (function () {
+            'use strict';
+
+            /**
+             * ================================================================
+             * 1. SOUND ENGINE (WEB AUDIO API SINTETIS - ZERO EXTERNAL FILES)
+             * ================================================================
+             */
+            const SoundEngine = {
+                ctx: null,
+                muted: false,
+                bgmTimer: null,
+                bgmStep: 0,
+                isBgmPlaying: false,
+
+                init() {
+                    try {
+                        if (!this.ctx) {
+                            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                            if (AudioCtx) {
+                                this.ctx = new AudioCtx();
+                            }
+                        }
+                        if (this.ctx && this.ctx.state === 'suspended') {
+                            this.ctx.resume().catch(() => {});
+                        }
+                    } catch (e) {
+                        // Tetap aman jika browser membatasi Web Audio
+                    }
+                },
+
+                toggleMute() {
+                    this.muted = !this.muted;
+                    document.querySelectorAll('.sound-icon-label').forEach((el) => {
+                        el.textContent = this.muted ? '🔇' : '🔊';
+                    });
+                },
+
+                /**
+                 * Backsound Musik Antariksa Sintetis (Space Synth Loop)
+                 * Berputar selama permainan berlangsung dan otomatis meningkat temponya pada 30 detik terakhir
+                 */
+                startBGM() {
+                    this.stopBGM();
+                    this.init();
+                    this.isBgmPlaying = true;
+                    this.bgmStep = 0;
+
+                    // Pola nada bass & arpeggio luar angkasa (A minor / C major space arcade)
+                    const bassNotes = [110.0, 110.0, 130.81, 130.81, 146.83, 146.83, 164.81, 146.83];
+                    const leadNotes = [
+                        440.0, 523.25, 659.25, 523.25,
+                        392.0, 493.88, 587.33, 493.88,
+                        349.23, 440.0, 523.25, 659.25,
+                        329.63, 392.0, 493.88, 587.33
+                    ];
+
+                    const scheduleNextBeat = () => {
+                        if (!this.isBgmPlaying) return;
+
+                        if (!this.muted) {
+                            try {
+                                this.init();
+                                if (this.ctx && this.ctx.state === 'running') {
+                                    const now = this.ctx.currentTime;
+                                    const step = this.bgmStep;
+
+                                    // 1. Bassline hangat setiap 2 ketukan
+                                    if (step % 2 === 0) {
+                                        const bassFreq = bassNotes[(step / 2) % bassNotes.length];
+                                        const bOsc = this.ctx.createOscillator();
+                                        const bGain = this.ctx.createGain();
+                                        const bFilter = this.ctx.createBiquadFilter();
+
+                                        bOsc.type = 'triangle';
+                                        bOsc.frequency.setValueAtTime(bassFreq, now);
+
+                                        bFilter.type = 'lowpass';
+                                        bFilter.frequency.setValueAtTime(360, now);
+
+                                        bGain.gain.setValueAtTime(0.085, now);
+                                        bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+
+                                        bOsc.connect(bFilter);
+                                        bFilter.connect(bGain);
+                                        bGain.connect(this.ctx.destination);
+                                        bOsc.start(now);
+                                        bOsc.stop(now + 0.35);
+                                    }
+
+                                    // 2. Melodi Arpeggio Antariksa lembut (tidak mengganggu konsentrasi berhitung)
+                                    const leadFreq = leadNotes[step % leadNotes.length];
+                                    const lOsc = this.ctx.createOscillator();
+                                    const lGain = this.ctx.createGain();
+
+                                    lOsc.type = 'sine';
+                                    lOsc.frequency.setValueAtTime(leadFreq, now);
+
+                                    lGain.gain.setValueAtTime(0.042, now);
+                                    lGain.gain.exponentialRampToValueAtTime(0.001, now + 0.21);
+
+                                    lOsc.connect(lGain);
+                                    lGain.connect(this.ctx.destination);
+                                    lOsc.start(now);
+                                    lOsc.stop(now + 0.22);
+
+                                    // 3. Soft hi-hat pulse untuk nuansa arcade
+                                    if (step % 2 === 1) {
+                                        const hOsc = this.ctx.createOscillator();
+                                        const hGain = this.ctx.createGain();
+                                        hOsc.type = 'sine';
+                                        hOsc.frequency.setValueAtTime(3200, now);
+                                        hGain.gain.setValueAtTime(0.012, now);
+                                        hGain.gain.exponentialRampToValueAtTime(0.0005, now + 0.04);
+                                        hOsc.connect(hGain);
+                                        hGain.connect(this.ctx.destination);
+                                        hOsc.start(now);
+                                        hOsc.stop(now + 0.045);
+                                    }
+                                }
+                            } catch (e) {}
+                        }
+
+                        this.bgmStep++;
+                        // Tempo normal: 240ms per ketukan; 30 detik terakhir: lebih cepat (175ms)
+                        const intervalMs = (typeof AppState !== 'undefined' && AppState.timeRemaining <= 30) ? 175 : 240;
+                        this.bgmTimer = setTimeout(scheduleNextBeat, intervalMs);
+                    };
+
+                    scheduleNextBeat();
+                },
+
+                stopBGM() {
+                    this.isBgmPlaying = false;
+                    if (this.bgmTimer) {
+                        clearTimeout(this.bgmTimer);
+                        this.bgmTimer = null;
+                    }
+                },
+
+                playClick() {
+                    if (this.muted) return;
+                    try {
+                        this.init();
+                        if (!this.ctx) return;
+                        const now = this.ctx.currentTime;
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(660, now);
+                        osc.frequency.exponentialRampToValueAtTime(340, now + 0.045);
+                        gain.gain.setValueAtTime(0.14, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.045);
+                    } catch (e) {}
+                },
+
+                playLock() {
+                    if (this.muted) return;
+                    try {
+                        this.init();
+                        if (!this.ctx) return;
+                        const now = this.ctx.currentTime;
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(520, now);
+                        osc.frequency.setValueAtTime(920, now + 0.045);
+                        gain.gain.setValueAtTime(0.16, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.1);
+                    } catch (e) {}
+                },
+
+                playLaser() {
+                    if (this.muted) return;
+                    try {
+                        this.init();
+                        if (!this.ctx) return;
+                        const now = this.ctx.currentTime;
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(1380, now);
+                        osc.frequency.exponentialRampToValueAtTime(290, now + 0.15);
+                        gain.gain.setValueAtTime(0.22, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.15);
+                    } catch (e) {}
+                },
+
+                playExplosion() {
+                    if (this.muted) return;
+                    try {
+                        this.init();
+                        if (!this.ctx) return;
+                        const now = this.ctx.currentTime;
+                        const len = Math.floor(this.ctx.sampleRate * 0.36);
+                        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+                        const data = buf.getChannelData(0);
+                        for (let i = 0; i < len; i++) {
+                            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.1));
+                        }
+                        const src = this.ctx.createBufferSource();
+                        src.buffer = buf;
+
+                        const filter = this.ctx.createBiquadFilter();
+                        filter.type = 'lowpass';
+                        filter.frequency.setValueAtTime(640, now);
+                        filter.frequency.exponentialRampToValueAtTime(75, now + 0.36);
+
+                        const gain = this.ctx.createGain();
+                        gain.gain.setValueAtTime(0.36, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+
+                        src.connect(filter);
+                        filter.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        src.start(now);
+                    } catch (e) {}
+                },
+
+                /**
+                 * Efek Suara Dentuman Benda Keras (Logam + Batu) Saat Batu Menyentuh Moncong Pesawat
+                 */
+                playHardCrash() {
+                    if (this.muted) return;
+                    try {
+                        this.init();
+                        if (!this.ctx) return;
+                        const now = this.ctx.currentTime;
+
+                        // 1. Dentuman frekuensi rendah (benturan bodi pesawat)
+                        const subOsc = this.ctx.createOscillator();
+                        const subGain = this.ctx.createGain();
+                        subOsc.type = 'triangle';
+                        subOsc.frequency.setValueAtTime(155, now);
+                        subOsc.frequency.exponentialRampToValueAtTime(34, now + 0.35);
+                        subGain.gain.setValueAtTime(0.45, now);
+                        subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+                        subOsc.connect(subGain);
+                        subGain.connect(this.ctx.destination);
+                        subOsc.start(now);
+                        subOsc.stop(now + 0.35);
+
+                        // 2. Dering logam keras (metallic clank)
+                        const metalOsc = this.ctx.createOscillator();
+                        const metalGain = this.ctx.createGain();
+                        metalOsc.type = 'square';
+                        metalOsc.frequency.setValueAtTime(420, now);
+                        metalOsc.frequency.exponentialRampToValueAtTime(118, now + 0.16);
+                        metalGain.gain.setValueAtTime(0.22, now);
+                        metalGain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+                        metalOsc.connect(metalGain);
+                        metalGain.connect(this.ctx.destination);
+                        metalOsc.start(now);
+                        metalOsc.stop(now + 0.16);
+
+                        // 3. Derak pecahan batu keras (crunch noise)
+                        const len = Math.floor(this.ctx.sampleRate * 0.24);
+                        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+                        const data = buf.getChannelData(0);
+                        for (let i = 0; i < len; i++) {
+                            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.065));
+                        }
+                        const noise = this.ctx.createBufferSource();
+                        noise.buffer = buf;
+                        const band = this.ctx.createBiquadFilter();
+                        band.type = 'bandpass';
+                        band.frequency.setValueAtTime(880, now);
+                        const noiseGain = this.ctx.createGain();
+                        noiseGain.gain.setValueAtTime(0.32, now);
+                        noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+                        noise.connect(band);
+                        band.connect(noiseGain);
+                        noiseGain.connect(this.ctx.destination);
+                        noise.start(now);
+                    } catch (e) {}
+                },
+
+                playShipExplosion() {
+                    if (this.muted) return;
+                    try {
+                        this.init();
+                        if (!this.ctx) return;
+                        const now = this.ctx.currentTime;
+                        const len = Math.floor(this.ctx.sampleRate * 0.88);
+                        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+                        const data = buf.getChannelData(0);
+                        for (let i = 0; i < len; i++) {
+                            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.25));
+                        }
+                        const src = this.ctx.createBufferSource();
+                        src.buffer = buf;
+
+                        const filter = this.ctx.createBiquadFilter();
+                        filter.type = 'lowpass';
+                        filter.frequency.setValueAtTime(520, now);
+                        filter.frequency.exponentialRampToValueAtTime(36, now + 0.88);
+
+                        const gain = this.ctx.createGain();
+                        gain.gain.setValueAtTime(0.55, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.88);
+
+                        src.connect(filter);
+                        filter.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        src.start(now);
+                    } catch (e) {}
+                },
+
+                playWrong() {
+                    if (this.muted) return;
+                    try {
+                        this.init();
+                        if (!this.ctx) return;
+                        const now = this.ctx.currentTime;
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = 'square';
+                        osc.frequency.setValueAtTime(165, now);
+                        osc.frequency.setValueAtTime(115, now + 0.11);
+                        gain.gain.setValueAtTime(0.16, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.22);
+                    } catch (e) {}
+                },
+
+                playWin() {
+                    if (this.muted) return;
+                    try {
+                        this.init();
+                        if (!this.ctx) return;
+                        const now = this.ctx.currentTime;
+                        [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
+                            const osc = this.ctx.createOscillator();
+                            const gain = this.ctx.createGain();
+                            osc.type = 'triangle';
+                            osc.frequency.setValueAtTime(freq, now + i * 0.12);
+                            gain.gain.setValueAtTime(0.2, now + i * 0.12);
+                            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.12 + 0.35);
+                            osc.connect(gain);
+                            gain.connect(this.ctx.destination);
+                            osc.start(now + i * 0.12);
+                            osc.stop(now + i * 0.12 + 0.35);
+                        });
+                    } catch (e) {}
+                }
+            };
+
+            /**
+             * ================================================================
+             * 2. DAFTAR 20 MATERI MATEMATIKA & GENERATOR SOAL AKURAT
+             * ================================================================
+             */
+            const TOPICS = [
+                { id: 'penjumlahan', label: 'Penjumlahan' },
+                { id: 'pengurangan', label: 'Pengurangan' },
+                { id: 'perkalian', label: 'Perkalian' },
+                { id: 'pembagian', label: 'Pembagian' },
+                { id: 'campur_basic', label: 'Campur (Basic)' },
+                { id: 'pangkat_2', label: 'Pangkat 2' },
+                { id: 'pangkat_3', label: 'Pangkat 3' },
+                { id: 'akar_2', label: 'Akar Pangkat 2' },
+                { id: 'akar_3', label: 'Akar Pangkat 3' },
+                { id: 'campur_adv', label: 'Campur (Advanced)' },
+                { id: 'dua_digit', label: '2 Digit' },
+                { id: 'negatif_2digit', label: '-2 Digit' },
+                { id: 'tambah_kurang', label: 'Tambah & Kurang' },
+                { id: 'kali_bagi', label: 'Kali & Bagi' },
+                { id: 'persentase', label: 'Persentase' },
+                { id: 'fpb', label: 'FPB' },
+                { id: 'kpk', label: 'KPK' },
+                { id: 'satuan_waktu', label: 'Satuan Waktu' },
+                { id: 'jarak_kecepatan', label: 'Jarak & Kecepatan' },
+                { id: 'hitung_bintang', label: 'Hitung Bintang' }
+            ];
+
+            const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+            const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));
+            const lcm = (a, b) => (a * b) / gcd(a, b);
+
+            function generateQuestion(topicId, difficulty) {
+                const scale = difficulty === 'mudah' ? 1 : difficulty === 'sedang' ? 2 : difficulty === 'sulit' ? 3 : 4;
+                let q = '';
+                let a = 0;
+
+                switch (topicId) {
+                    case 'penjumlahan': {
+                        const max = scale === 1 ? 10 : scale === 2 ? 25 : scale === 3 ? 60 : 150;
+                        const x = randInt(1, max), y = randInt(1, max);
+                        q = `${x} + ${y}`;
+                        a = x + y;
+                        break;
+                    }
+                    case 'pengurangan': {
+                        const max = scale === 1 ? 15 : scale === 2 ? 35 : scale === 3 ? 80 : 180;
+                        const y = randInt(1, max);
+                        const x = y + randInt(1, max);
+                        q = `${x} - ${y}`;
+                        a = x - y;
+                        break;
+                    }
+                    case 'perkalian': {
+                        const maxA = scale === 1 ? 6 : scale === 2 ? 10 : scale === 3 ? 14 : 20;
+                        const maxB = scale === 1 ? 6 : scale === 2 ? 10 : scale === 3 ? 12 : 15;
+                        const x = randInt(2, maxA), y = randInt(2, maxB);
+                        q = `${x} × ${y}`;
+                        a = x * y;
+                        break;
+                    }
+                    case 'pembagian': {
+                        const maxD = scale === 1 ? 6 : scale === 2 ? 10 : scale === 3 ? 12 : 15;
+                        const y = randInt(2, maxD), ans = randInt(2, maxD);
+                        q = `${y * ans} ÷ ${y}`;
+                        a = ans;
+                        break;
+                    }
+                    case 'campur_basic': {
+                        const list = ['penjumlahan', 'pengurangan', 'perkalian', 'pembagian'];
+                        return generateQuestion(list[randInt(0, 3)], difficulty);
+                    }
+                    case 'pangkat_2': {
+                        const max = scale === 1 ? 10 : scale === 2 ? 15 : scale === 3 ? 20 : 25;
+                        const x = randInt(2, max);
+                        q = `${x}²`;
+                        a = x * x;
+                        break;
+                    }
+                    case 'pangkat_3': {
+                        const max = scale === 1 ? 5 : scale === 2 ? 8 : scale === 3 ? 10 : 12;
+                        const x = randInt(2, max);
+                        q = `${x}³`;
+                        a = x * x * x;
+                        break;
+                    }
+                    case 'akar_2': {
+                        const max = scale === 1 ? 10 : scale === 2 ? 15 : scale === 3 ? 20 : 25;
+                        const ans = randInt(2, max);
+                        q = `√${ans * ans}`;
+                        a = ans;
+                        break;
+                    }
+                    case 'akar_3': {
+                        const max = scale === 1 ? 5 : scale === 2 ? 8 : scale === 3 ? 10 : 12;
+                        const ans = randInt(2, max);
+                        q = `∛${ans * ans * ans}`;
+                        a = ans;
+                        break;
+                    }
+                    case 'campur_adv': {
+                        const x = randInt(2, 4 + scale * 3);
+                        const y = randInt(2, 4 + scale * 2);
+                        const z = randInt(1, 10 + scale * 4);
+                        if (Math.random() > 0.5) {
+                            q = `${x} × ${y} + ${z}`;
+                            a = x * y + z;
+                        } else {
+                            const base = x * y;
+                            const sub = randInt(1, base - 1);
+                            q = `${x} × ${y} - ${sub}`;
+                            a = base - sub;
+                        }
+                        break;
+                    }
+                    case 'dua_digit': {
+                        const x = randInt(10, 40 + scale * 12);
+                        const y = randInt(10, 40 + scale * 12);
+                        if (Math.random() > 0.4) {
+                            q = `${x} + ${y}`;
+                            a = x + y;
+                        } else {
+                            const big = Math.max(x, y) + 12;
+                            const small = Math.min(x, y);
+                            q = `${big} - ${small}`;
+                            a = big - small;
+                        }
+                        break;
+                    }
+                    case 'negatif_2digit': {
+                        const x = randInt(-20 * scale, 20 * scale);
+                        const y = randInt(-18 * scale, 18 * scale);
+                        if (Math.random() > 0.5) {
+                            q = y < 0 ? `${x} + (${y})` : `${x} + ${y}`;
+                            a = x + y;
+                        } else {
+                            q = y < 0 ? `${x} - (${y})` : `${x} - ${y}`;
+                            a = x - y;
+                        }
+                        break;
+                    }
+                    case 'tambah_kurang': {
+                        const max = 12 * scale;
+                        const x = randInt(5, max), y = randInt(5, max), z = randInt(1, Math.min(x + y - 1, max));
+                        q = `${x} + ${y} - ${z}`;
+                        a = x + y - z;
+                        break;
+                    }
+                    case 'kali_bagi': {
+                        const b = randInt(2, 4 + scale * 2);
+                        const c = randInt(2, 4 + scale * 2);
+                        const k = randInt(2, 5 + scale);
+                        q = `${b * k} ÷ ${b} × ${c}`;
+                        a = k * c;
+                        break;
+                    }
+                    case 'persentase': {
+                        const percents = scale === 1 ? [10, 20, 50] : scale === 2 ? [10, 20, 25, 50, 75] : [15, 20, 25, 30, 40, 60, 80];
+                        const p = percents[randInt(0, percents.length - 1)];
+                        const base = randInt(2, 8 * scale) * (p % 25 === 0 ? 4 : 10);
+                        q = `${p}% dari ${base}`;
+                        a = Math.round((p / 100) * base);
+                        break;
+                    }
+                    case 'fpb': {
+                        const factor = randInt(2, 4 + scale * 2);
+                        const m1 = randInt(2, 5);
+                        let m2 = randInt(2, 6);
+                        while (gcd(m1, m2) !== 1) m2 = randInt(2, 7);
+                        q = `FPB(${factor * m1}, ${factor * m2})`;
+                        a = factor;
+                        break;
+                    }
+                    case 'kpk': {
+                        const pairs = scale === 1
+                            ? [[2, 3], [3, 4], [4, 6], [5, 6], [2, 5], [3, 6]]
+                            : [[4, 6], [6, 8], [6, 9], [8, 12], [9, 12], [10, 15], [12, 15]];
+                        const [x, y] = pairs[randInt(0, pairs.length - 1)];
+                        q = `KPK(${x}, ${y})`;
+                        a = lcm(x, y);
+                        break;
+                    }
+                    case 'satuan_waktu': {
+                        const type = randInt(1, 3);
+                        if (type === 1) {
+                            const jam = randInt(1, 3 + scale * 2);
+                            q = `${jam} jam = ... mnt`;
+                            a = jam * 60;
+                        } else if (type === 2) {
+                            const mnt = randInt(1, 4 + scale * 2);
+                            q = `${mnt} mnt = ... dtk`;
+                            a = mnt * 60;
+                        } else {
+                            const hari = randInt(1, 3 + scale);
+                            q = `${hari} hari = ... jam`;
+                            a = hari * 24;
+                        }
+                        break;
+                    }
+                    case 'jarak_kecepatan': {
+                        const v = randInt(2, 5 + scale * 3) * 10;
+                        const t = randInt(2, 3 + scale);
+                        if (Math.random() > 0.4) {
+                            q = `v=${v}km/j, t=${t}j → s=?`;
+                            a = v * t;
+                        } else {
+                            q = `s=${v * t}km, t=${t}j → v=?`;
+                            a = v;
+                        }
+                        break;
+                    }
+                    case 'hitung_bintang': {
+                        const star = randInt(2, 5 + scale * 3);
+                        const mode = randInt(1, 3);
+                        if (mode === 1) {
+                            q = `★ + ★ + ★ = ${star * 3} → ★=?`;
+                            a = star;
+                        } else if (mode === 2) {
+                            const extra = randInt(2, 10);
+                            q = `★ + ★ + ${extra} = ${star * 2 + extra} → ★=?`;
+                            a = star;
+                        } else {
+                            q = `★ × ★ = ${star * star} → ★=?`;
+                            a = star;
+                        }
+                        break;
+                    }
+                    default: {
+                        const x = randInt(1, 10), y = randInt(1, 10);
+                        q = `${x} + ${y}`;
+                        a = x + y;
+                    }
+                }
+                return { question: q, answer: a };
+            }
+
+            /**
+             * ================================================================
+             * 3. STATE GLOBAL & KONTROL MENU
+             * ================================================================
+             */
+            const AppState = {
+                mode: 'solo',
+                difficulty: 'mudah',
+                arenaSize: 'normal',
+                topic: 'penjumlahan',
+                p1Name: 'Kapten 1',
+                p2Name: 'Kapten 2',
+                isPlaying: false,
+                timeRemaining: 300,
+                timerInterval: null,
+                rafId: null
+            };
+
+            function initTopicsGrid() {
+                const grid = document.getElementById('topics-grid');
+                if (!grid) return;
+                grid.innerHTML = '';
+                TOPICS.forEach((t) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.id = `topic-${t.id}`;
+                    btn.textContent = t.label;
+                    btn.className = 'btn-arcade topic-btn';
+                    btn.onclick = () => selectTopic(t.id);
+                    grid.appendChild(btn);
+                });
+                updateTopicStyles();
+            }
+
+            function selectMode(mode) {
+                SoundEngine.playClick();
+                AppState.mode = mode;
+
+                const btnSolo = document.getElementById('mode-solo');
+                const btnDuel = document.getElementById('mode-duel');
+                const p2Wrap = document.getElementById('input-p2-wrapper');
+
+                if (btnSolo) btnSolo.className = `btn-arcade mode-card ${mode === 'solo' ? 'active-solo' : ''}`;
+                if (btnDuel) btnDuel.className = `btn-arcade mode-card ${mode === 'duel' ? 'active-duel' : ''}`;
+                if (p2Wrap) {
+                    if (mode === 'solo') p2Wrap.classList.add('hidden');
+                    else p2Wrap.classList.remove('hidden');
+                }
+            }
+
+            function selectDifficulty(diff) {
+                SoundEngine.playClick();
+                AppState.difficulty = diff;
+                ['mudah', 'sedang', 'sulit', 'extreme'].forEach((d) => {
+                    const el = document.getElementById(`diff-${d}`);
+                    if (el) el.className = `btn-arcade choice-btn ${d === diff ? 'active-diff' : ''}`;
+                });
+            }
+
+            function selectArenaSize(size) {
+                SoundEngine.playClick();
+                AppState.arenaSize = size;
+                ['normal', 'luas'].forEach((s) => {
+                    const el = document.getElementById(`arena-${s}`);
+                    if (el) el.className = `btn-arcade choice-btn ${s === size ? 'active-arena' : ''}`;
+                });
+            }
+
+            function selectTopic(topicId) {
+                SoundEngine.playClick();
+                AppState.topic = topicId;
+                const found = TOPICS.find((t) => t.id === topicId);
+                const badge = document.getElementById('selected-topic-badge');
+                if (found && badge) badge.textContent = found.label;
+                updateTopicStyles();
+            }
+
+            function updateTopicStyles() {
+                TOPICS.forEach((t) => {
+                    const el = document.getElementById(`topic-${t.id}`);
+                    if (el) el.className = `btn-arcade topic-btn ${t.id === AppState.topic ? 'active-topic' : ''}`;
+                });
+            }
+
+            function toggleModal(id, show) {
+                SoundEngine.playClick();
+                const el = document.getElementById(id);
+                if (!el) return;
+                if (show) el.classList.remove('hidden');
+                else el.classList.add('hidden');
+            }
+
+            function toggleFullscreen() {
+                try {
+                    if (!document.fullscreenElement) {
+                        document.documentElement.requestFullscreen().catch(() => {});
+                    } else if (document.exitFullscreen) {
+                        document.exitFullscreen().catch(() => {});
+                    }
+                } catch (e) {}
+            }
+
+            /**
+             * ================================================================
+             * 4. KEYPAD SENTUH MULTI-TOUCH (MENDUKUNG SIMULTAN IFP 75 INCI)
+             * ================================================================
+             */
+            function buildKeypad(playerNum, isDuel) {
+                const container = document.getElementById(`keypad-${playerNum}`);
+                if (!container) return;
+                container.innerHTML = '';
+                container.className = `keypad-grid ${isDuel ? 'duel' : 'solo'}`;
+
+                const needsMinus = AppState.topic === 'negatif_2digit';
+                const keys = [
+                    { label: '1', val: '1', type: 'num' },
+                    { label: '2', val: '2', type: 'num' },
+                    { label: '3', val: '3', type: 'num' },
+                    { label: '4', val: '4', type: 'num' },
+                    { label: '5', val: '5', type: 'num' },
+                    { label: '6', val: '6', type: 'num' },
+                    { label: '7', val: '7', type: 'num' },
+                    { label: '8', val: '8', type: 'num' },
+                    { label: '9', val: '9', type: 'num' },
+                    { label: 'HAPUS', val: 'DEL', type: 'del' },
+                    { label: '0', val: '0', type: 'num' },
+                    { label: 'TEMBAK', val: 'FIRE', type: 'fire' }
+                ];
+
+                keys.forEach((k) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = k.type === 'del' ? 'keypad-del' : k.type === 'fire' ? 'keypad-fire' : 'keypad-btn';
+                    btn.textContent = k.label;
+                    btn.addEventListener('pointerdown', (e) => {
+                        e.preventDefault();
+                        handleKeypadPress(playerNum, k.val);
+                    });
+                    container.appendChild(btn);
+                });
+
+                if (needsMinus) {
+                    const mBtn = document.createElement('button');
+                    mBtn.type = 'button';
+                    mBtn.className = `keypad-btn ${isDuel ? 'keypad-minus-duel' : 'keypad-minus-solo'}`;
+                    mBtn.textContent = 'TANDA MINUS ( - )';
+                    mBtn.addEventListener('pointerdown', (e) => {
+                        e.preventDefault();
+                        handleKeypadPress(playerNum, '-');
+                    });
+                    container.appendChild(mBtn);
+                }
+            }
+
+            /**
+             * ================================================================
+             * 5. HYBRID ARENA CONTROLLER (DOM/SVG METEOR + CANVAS FX)
+             * ================================================================
+             */
+            class HybridPlayerArena {
+                constructor(playerNum) {
+                    this.playerNum = playerNum;
+                    this.fieldEl = document.getElementById(`space-field-${playerNum}`);
+                    this.meteorLayerEl = document.getElementById(`meteor-layer-${playerNum}`);
+                    this.shipEl = document.getElementById(`ship-${playerNum}`);
+                    this.prepBannerEl = document.getElementById(`prep-banner-${playerNum}`);
+                    this.canvas = document.getElementById(`fx-canvas-${playerNum}`);
+                    this.ctx = this.canvas ? this.canvas.getContext('2d') : null;
+
+                    this.width = 400;
+                    this.height = 400;
+
+                    this.score = 0;
+                    this.correctCount = 0;
+                    this.totalShots = 0;
+                    this.combo = 0;
+                    this.lives = 5;
+                    this.isDestroyed = false;
+
+                    this.shipXPercent = 50;
+                    this.meteors = [];
+                    this.stars = [];
+                    this.bullets = [];
+                    this.particles = [];
+
+                    this.lockedMeteorId = null;
+                    this.currentInput = '';
+                    this.freezeTimer = 0;
+                    this.prepTimer = 2.5;
+                    this.spawnTimer = 0;
+                    this.crashTimeout = null;
+                }
+
+                getDifficultyConfig() {
+                    const arenaBonus = AppState.arenaSize === 'luas' ? 1 : 0;
+                    switch (AppState.difficulty) {
+                        case 'mudah':
+                            // Mudah: lambat (~14 px/s) & muncul teratur setiap 5 detik
+                            return { speed: 14, interval: 5.0, maxMeteors: 4 + arenaBonus };
+                        case 'sedang':
+                            // Sedang: menengah (~24 px/s) & muncul setiap 3,5 detik
+                            return { speed: 24, interval: 3.5, maxMeteors: 5 + arenaBonus };
+                        case 'sulit':
+                            // Sulit: cepat (~34 px/s) & muncul setiap 2,3 detik
+                            return { speed: 34, interval: 2.3, maxMeteors: 6 + arenaBonus };
+                        case 'extreme':
+                        default:
+                            // Extreme: sangat cepat (~45 px/s) & muncul setiap 1,5 detik
+                            return { speed: 45, interval: 1.5, maxMeteors: 7 + arenaBonus };
+                    }
+                }
+
+                resize() {
+                    if (!this.fieldEl || !this.canvas) return;
+                    const rect = this.fieldEl.getBoundingClientRect();
+                    if (rect.width > 0 && rect.height > 0) {
+                        this.width = rect.width;
+                        this.height = rect.height;
+                        this.canvas.width = this.width;
+                        this.canvas.height = this.height;
+                    }
+                }
+
+                reset() {
+                    this.resize();
+                    this.score = 0;
+                    this.correctCount = 0;
+                    this.totalShots = 0;
+                    this.combo = 0;
+                    this.lives = 5;
+                    this.isDestroyed = false;
+                    this.shipXPercent = 50;
+
+                    if (this.crashTimeout) {
+                        clearTimeout(this.crashTimeout);
+                        this.crashTimeout = null;
+                    }
+
+                    if (this.shipEl) {
+                        this.shipEl.style.left = '50%';
+                        this.shipEl.style.opacity = '1';
+                        this.shipEl.classList.remove('is-crashing');
+                        if (AppState.arenaSize === 'luas') this.shipEl.classList.add('arena-luas');
+                        else this.shipEl.classList.remove('arena-luas');
+                    }
+
+                    if (this.meteorLayerEl) this.meteorLayerEl.innerHTML = '';
+                    this.meteors = [];
+                    this.bullets = [];
+                    this.particles = [];
+                    this.lockedMeteorId = null;
+                    this.currentInput = '';
+                    this.freezeTimer = 0;
+
+                    // Jeda persiapan awal 2,5 detik sebelum batu meteor pertama muncul
+                    this.prepTimer = 2.5;
+                    this.spawnTimer = 0;
+                    if (this.prepBannerEl) this.prepBannerEl.classList.remove('hidden');
+
+                    // Bintang Latar
+                    this.stars = [];
+                    for (let i = 0; i < 45; i++) {
+                        this.stars.push({
+                            x: Math.random() * this.width,
+                            y: Math.random() * this.height,
+                            r: Math.random() * 1.8 + 0.5,
+                            speed: Math.random() * 16 + 6,
+                            alpha: Math.random() * 0.7 + 0.25
+                        });
+                    }
+
+                    this.updateHUD();
+                    this.updateCockpitUI();
+                }
+
+                spawnMeteor(customY = null) {
+                    if (this.isDestroyed || !this.meteorLayerEl) return;
+                    const cfg = this.getDifficultyConfig();
+                    if (this.meteors.length >= cfg.maxMeteors) return;
+
+                    const qa = generateQuestion(AppState.topic, AppState.difficulty);
+
+                    let xPercent = randInt(16, 84);
+                    for (let attempt = 0; attempt < 12; attempt++) {
+                        const candidate = randInt(15, 85);
+                        const overlap = this.meteors.some((m) => m.y < 140 && Math.abs(m.xPercent - candidate) < 20);
+                        if (!overlap) {
+                            xPercent = candidate;
+                            break;
+                        }
+                    }
+
+                    const roll = Math.random();
+                    let specialType = 'normal';
+                    if (roll < 0.08) specialType = 'freeze';
+                    else if (roll < 0.18) specialType = 'gold';
+
+                    const id = `m_${this.playerNum}_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
+                    const startY = customY !== null ? customY : -40;
+
+                    const el = document.createElement('div');
+                    el.className = `meteor-node ${AppState.arenaSize === 'luas' ? 'arena-luas' : ''}`;
+                    el.style.left = `${xPercent}%`;
+                    el.style.top = `${startY}px`;
+
+                    const ringColor = this.playerNum === 1 ? '#22d3ee' : '#fb7185';
+                    const rockFill = specialType === 'freeze' ? '#1e3a5f' : specialType === 'gold' ? '#78350f' : '#334155';
+                    const rockStroke = specialType === 'freeze' ? '#38bdf8' : specialType === 'gold' ? '#facc15' : '#64748b';
+                    const badgeIcon = specialType === 'freeze' ? '❄️' : specialType === 'gold' ? '⭐' : '';
+
+                    const qLen = qa.question.length;
+                    const fontSize = qLen >= 13 ? '0.68rem' : qLen >= 9 ? '0.78rem' : '0.9rem';
+
+                    el.innerHTML = `
+                        <svg viewBox="0 0 100 100" width="100%" height="100%" style="overflow:visible; pointer-events:none;">
+                            <g class="target-reticle hidden">
+                                <circle cx="50" cy="50" r="46" fill="none" stroke="${ringColor}" stroke-width="3" stroke-dasharray="12 6" class="target-reticle-ring"/>
+                                <line x1="50" y1="0" x2="50" y2="12" stroke="${ringColor}" stroke-width="3"/>
+                                <line x1="50" y1="88" x2="50" y2="100" stroke="${ringColor}" stroke-width="3"/>
+                                <line x1="0" y1="50" x2="12" y2="50" stroke="${ringColor}" stroke-width="3"/>
+                                <line x1="88" y1="50" x2="100" y2="50" stroke="${ringColor}" stroke-width="3"/>
+                            </g>
+                            <polygon points="50,10 76,18 90,42 84,72 62,88 34,86 14,68 12,38 28,16"
+                                     fill="${rockFill}" stroke="${rockStroke}" stroke-width="3.5" stroke-linejoin="round"/>
+                            <circle cx="34" cy="34" r="7" fill="rgba(15,23,42,0.5)"/>
+                            <circle cx="66" cy="64" r="5" fill="rgba(15,23,42,0.5)"/>
+                            <circle cx="62" cy="30" r="4" fill="rgba(15,23,42,0.4)"/>
+                        </svg>
+                        ${badgeIcon ? `<span style="position:absolute; top:-4px; font-size:0.78rem; pointer-events:none;">${badgeIcon}</span>` : ''}
+                        <div class="question-pill" style="font-size:${fontSize};">
+                            ${qa.question}
+                        </div>
+                    `;
+
+                    // Handler tunggal bebas-duplikat (pointerdown untuk sentuh IFP & klik mouse)
+                    el.addEventListener('pointerdown', (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        if (!AppState.isPlaying || this.isDestroyed) return;
+                        this.lockMeteor(id);
+                    });
+
+                    this.meteorLayerEl.appendChild(el);
+
+                    const meteorObj = {
+                        id,
+                        el,
+                        xPercent,
+                        y: startY,
+                        speed: cfg.speed + (Math.random() * 2 - 1),
+                        question: qa.question,
+                        answer: qa.answer,
+                        specialType,
+                        targetedByBullet: false
+                    };
+
+                    this.meteors.push(meteorObj);
+
+                    if (!this.getLockedMeteor()) {
+                        this.lockMeteor(id, true);
+                    }
+                }
+
+                lockMeteor(meteorId, silent = false) {
+                    const target = this.meteors.find((m) => m.id === meteorId);
+                    if (!target) return;
+
+                    if (!silent) SoundEngine.playLock();
+                    this.lockedMeteorId = meteorId;
+                    this.currentInput = '';
+
+                    this.shipXPercent = target.xPercent;
+                    if (this.shipEl) this.shipEl.style.left = `${this.shipXPercent}%`;
+
+                    const accentBorder = this.playerNum === 1 ? '#22d3ee' : '#fb7185';
+                    this.meteors.forEach((m) => {
+                        const reticle = m.el.querySelector('.target-reticle');
+                        const pill = m.el.querySelector('.question-pill');
+                        if (m.id === meteorId) {
+                            if (reticle) reticle.classList.remove('hidden');
+                            if (pill) pill.style.borderColor = accentBorder;
+                        } else {
+                            if (reticle) reticle.classList.add('hidden');
+                            if (pill) pill.style.borderColor = 'rgba(100,116,139,0.75)';
+                        }
+                    });
+
+                    this.updateCockpitUI();
+                }
+
+                autoLockLowestMeteor() {
+                    const available = this.meteors.filter((m) => !m.targetedByBullet);
+                    if (available.length === 0) {
+                        this.lockedMeteorId = null;
+                        this.updateCockpitUI();
+                        return;
+                    }
+                    const lowest = available.reduce((prev, curr) => (curr.y > prev.y ? curr : prev), available[0]);
+                    this.lockMeteor(lowest.id, true);
+                }
+
+                getLockedMeteor() {
+                    return this.meteors.find((m) => m.id === this.lockedMeteorId && !m.targetedByBullet) || null;
+                }
+
+                handleInput(val) {
+                    if (!AppState.isPlaying || this.isDestroyed) return;
+
+                    if (!this.getLockedMeteor() && this.meteors.length > 0) {
+                        this.autoLockLowestMeteor();
+                    }
+
+                    if (val === 'DEL') {
+                        SoundEngine.playClick();
+                        this.currentInput = this.currentInput.slice(0, -1);
+                        this.updateCockpitUI();
+                    } else if (val === '-') {
+                        SoundEngine.playClick();
+                        this.currentInput = this.currentInput.startsWith('-')
+                            ? this.currentInput.slice(1)
+                            : '-' + this.currentInput;
+                        this.updateCockpitUI();
+                    } else if (val === 'FIRE') {
+                        this.fireAtTarget();
+                    } else if (this.currentInput.length < 7) {
+                        SoundEngine.playClick();
+                        this.currentInput += val;
+                        this.updateCockpitUI();
+                    }
+                }
+
+                fireAtTarget() {
+                    const target = this.getLockedMeteor();
+                    if (!target) {
+                        this.spawnFloatingPopup(this.shipXPercent, this.height - 96, 'Tunggu / Pilih Batu!', '#fbbf24');
+                        SoundEngine.playWrong();
+                        return;
+                    }
+
+                    if (this.currentInput === '' || this.currentInput === '-') {
+                        this.triggerWrong('Isi Jawaban!');
+                        return;
+                    }
+
+                    const userAns = parseInt(this.currentInput, 10);
+                    this.totalShots++;
+
+                    if (userAns === target.answer) {
+                        // JAWABAN BENAR! Luncurkan peluru bulat kecil warna putih dari ujung moncong pesawat
+                        SoundEngine.playLaser();
+                        this.shipXPercent = target.xPercent;
+                        if (this.shipEl) this.shipEl.style.left = `${this.shipXPercent}%`;
+
+                        const noseOffset = AppState.arenaSize === 'luas' ? 74 : 84;
+                        const startX = (this.shipXPercent / 100) * this.width;
+                        const startY = this.height - noseOffset;
+
+                        target.targetedByBullet = true;
+                        this.currentInput = '';
+
+                        this.bullets.push({
+                            x: startX,
+                            y: startY,
+                            targetId: target.id,
+                            speed: 1020,
+                            radius: 5
+                        });
+
+                        this.autoLockLowestMeteor();
+                    } else {
+                        this.combo = 0;
+                        this.triggerWrong(`Salah! (${this.currentInput})`);
+                        this.currentInput = '';
+                        this.updateCockpitUI();
+                    }
+                }
+
+                triggerWrong(msg) {
+                    SoundEngine.playWrong();
+                    this.spawnFloatingPopup(this.shipXPercent, this.height - 96, msg, '#f43f5e');
+
+                    const box = document.getElementById(`cockpit-box-${this.playerNum}`);
+                    if (box) {
+                        box.classList.remove('animate-shake');
+                        void box.offsetWidth;
+                        box.classList.add('animate-shake');
+                    }
+                }
+
+                destroyMeteorByShot(meteor) {
+                    const idx = this.meteors.indexOf(meteor);
+                    if (idx === -1) return;
+
+                    if (meteor.el && meteor.el.parentNode) {
+                        meteor.el.parentNode.removeChild(meteor.el);
+                    }
+                    this.meteors.splice(idx, 1);
+
+                    SoundEngine.playExplosion();
+
+                    this.correctCount++;
+                    this.combo++;
+                    const diffBonus = AppState.difficulty === 'mudah' ? 10
+                        : AppState.difficulty === 'sedang' ? 15
+                        : AppState.difficulty === 'sulit' ? 20 : 25;
+                    let gained = diffBonus + Math.min(this.combo - 1, 5) * 2;
+
+                    if (meteor.specialType === 'gold') {
+                        gained += 25;
+                        this.spawnFloatingPopup(meteor.xPercent, meteor.y, `+${gained} BONUS! ⭐`, '#fde047');
+                    } else if (meteor.specialType === 'freeze') {
+                        this.freezeTimer = 5.0;
+                        this.spawnFloatingPopup(meteor.xPercent, meteor.y, `❄️ FREEZE! +${gained}`, '#38bdf8');
+                    } else {
+                        const comboTxt = this.combo > 1 ? ` (x${this.combo})` : '';
+                        this.spawnFloatingPopup(meteor.xPercent, meteor.y, `+${gained}${comboTxt}`, '#34d399');
+                    }
+
+                    this.score += gained;
+                    this.updateHUD();
+
+                    // Partikel Ledakan Batu Meteor
+                    const px = (meteor.xPercent / 100) * this.width;
+                    const py = meteor.y;
+                    const palette = meteor.specialType === 'freeze'
+                        ? ['#38bdf8', '#bae6fd', '#ffffff']
+                        : meteor.specialType === 'gold'
+                        ? ['#facc15', '#fb923c', '#fef08a']
+                        : ['#f97316', '#ef4444', '#facc15', '#94a3b8'];
+
+                    for (let i = 0; i < 28; i++) {
+                        const ang = Math.random() * Math.PI * 2;
+                        const spd = Math.random() * 195 + 45;
+                        this.particles.push({
+                            x: px,
+                            y: py,
+                            vx: Math.cos(ang) * spd,
+                            vy: Math.sin(ang) * spd,
+                            r: Math.random() * 4 + 1.5,
+                            life: 0.55 + Math.random() * 0.25,
+                            maxLife: 0.8,
+                            color: palette[Math.floor(Math.random() * palette.length)]
+                        });
+                    }
+
+                    if (this.meteors.length === 0 && AppState.difficulty !== 'mudah') {
+                        this.spawnMeteor(-38);
+                    }
+                    if (!this.getLockedMeteor()) {
+                        this.autoLockLowestMeteor();
+                    }
+                }
+
+                /**
+                 * Deteksi & Penanganan Benturan Batu Tepat pada Bagian Depan (Moncong) Pesawat:
+                 * - Pesawat langsung menyala merah & berguncang seperti menabrak benda keras
+                 * - Efek suara dentuman logam + batu keras berbunyi
+                 * - Percikan api benturan muncul tepat di moncong pesawat
+                 * - Pada benturan ke-5: pesawat meledak besar & Game Over!
+                 */
+                handleShipNoseCollision(meteor) {
+                    if (this.isDestroyed) return;
+
+                    const idx = this.meteors.indexOf(meteor);
+                    if (idx !== -1) {
+                        if (meteor.el && meteor.el.parentNode) {
+                            meteor.el.parentNode.removeChild(meteor.el);
+                        }
+                        this.meteors.splice(idx, 1);
+                    }
+
+                    const wasLocked = (meteor.id === this.lockedMeteorId);
+                    this.combo = 0;
+                    this.lives = Math.max(0, this.lives - 1);
+                    this.updateHUD();
+
+                    // Koordinat moncong depan pesawat
+                    const noseOffset = AppState.arenaSize === 'luas' ? 74 : 84;
+                    const noseX = (this.shipXPercent / 100) * this.width;
+                    const noseY = this.height - noseOffset;
+
+                    if (this.lives > 0) {
+                        // Efek suara benturan benda keras
+                        SoundEngine.playHardCrash();
+                        this.spawnFloatingPopup(this.shipXPercent, noseY - 18, `💥 BENTURAN! (${this.lives}/5)`, '#f87171');
+
+                        // Pesawat berubah warna merah & berguncang keras
+                        if (this.shipEl) {
+                            this.shipEl.classList.remove('is-crashing');
+                            void this.shipEl.offsetWidth;
+                            this.shipEl.classList.add('is-crashing');
+                            if (this.crashTimeout) clearTimeout(this.crashTimeout);
+                            this.crashTimeout = setTimeout(() => {
+                                if (this.shipEl) this.shipEl.classList.remove('is-crashing');
+                            }, 460);
+                        }
+
+                        if (this.fieldEl) {
+                            this.fieldEl.classList.remove('arena-hit-flash');
+                            void this.fieldEl.offsetWidth;
+                            this.fieldEl.classList.add('arena-hit-flash');
+                        }
+
+                        // Percikan api & serpihan batu tepat di moncong pesawat
+                        for (let i = 0; i < 24; i++) {
+                            const ang = -Math.PI + Math.random() * Math.PI; // Menyebar ke atas dari moncong
+                            const spd = Math.random() * 170 + 40;
+                            this.particles.push({
+                                x: noseX,
+                                y: noseY,
+                                vx: Math.cos(ang) * spd,
+                                vy: Math.sin(ang) * spd,
+                                r: Math.random() * 3.5 + 1.5,
+                                life: 0.48,
+                                maxLife: 0.48,
+                                color: i % 3 === 0 ? '#ffffff' : i % 2 === 0 ? '#ef4444' : '#f97316'
+                            });
+                        }
+
+                        if (wasLocked) {
+                            this.currentInput = '';
+                            this.autoLockLowestMeteor();
+                        }
+                    } else {
+                        // TABRAKAN KE-5: PESAWAT MELEDAK BESAR & GAME OVER!
+                        this.isDestroyed = true;
+                        SoundEngine.playShipExplosion();
+
+                        if (this.shipEl) {
+                            this.shipEl.classList.add('is-crashing');
+                            setTimeout(() => {
+                                if (this.shipEl) this.shipEl.style.opacity = '0';
+                            }, 120);
+                        }
+
+                        if (this.fieldEl) {
+                            this.fieldEl.classList.remove('arena-hit-flash');
+                            void this.fieldEl.offsetWidth;
+                            this.fieldEl.classList.add('arena-hit-flash');
+                        }
+
+                        this.spawnFloatingPopup(this.shipXPercent, noseY - 22, '💥 PESAWAT HANCUR!', '#ff2a55');
+
+                        // Ledakan raksasa pesawat
+                        const boomColors = ['#ef4444', '#f97316', '#facc15', '#ffffff', '#38bdf8'];
+                        for (let i = 0; i < 70; i++) {
+                            const ang = Math.random() * Math.PI * 2;
+                            const spd = Math.random() * 290 + 45;
+                            this.particles.push({
+                                x: noseX,
+                                y: noseY + 24,
+                                vx: Math.cos(ang) * spd,
+                                vy: Math.sin(ang) * spd,
+                                r: Math.random() * 6 + 2.5,
+                                life: 0.95 + Math.random() * 0.4,
+                                maxLife: 1.35,
+                                color: boomColors[Math.floor(Math.random() * boomColors.length)]
+                            });
+                        }
+
+                        if (AppState.timerInterval) clearInterval(AppState.timerInterval);
+                        setTimeout(() => {
+                            if (AppState.isPlaying) {
+                                endGame('destroyed', this.playerNum);
+                            }
+                        }, 950);
+                    }
+                }
+
+                spawnFloatingPopup(xPercent, yPx, text, color) {
+                    if (!this.fieldEl) return;
+                    const pop = document.createElement('div');
+                    pop.className = 'floating-popup';
+                    pop.style.left = `${xPercent}%`;
+                    pop.style.top = `${Math.max(24, yPx)}px`;
+                    pop.style.color = color;
+                    pop.textContent = text;
+                    this.fieldEl.appendChild(pop);
+                    setTimeout(() => {
+                        if (pop.parentNode) pop.parentNode.removeChild(pop);
+                    }, 900);
+                }
+
+                updateHUD() {
+                    const scoreEl = document.getElementById(`hud-p${this.playerNum}-score`);
+                    const correctEl = document.getElementById(`hud-p${this.playerNum}-correct`);
+                    const livesEl = document.getElementById(`hud-p${this.playerNum}-lives`);
+
+                    if (scoreEl) scoreEl.textContent = this.score;
+                    if (correctEl) correctEl.textContent = `(${this.correctCount}✓)`;
+                    if (livesEl) {
+                        const fullHearts = '❤️'.repeat(this.lives);
+                        const emptyHearts = '🖤'.repeat(Math.max(0, 5 - this.lives));
+                        livesEl.textContent = fullHearts + emptyHearts;
+                    }
+                }
+
+                updateCockpitUI() {
+                    const qEl = document.getElementById(`q-display-${this.playerNum}`);
+                    const aEl = document.getElementById(`ans-display-${this.playerNum}`);
+                    if (!qEl || !aEl) return;
+
+                    const target = this.getLockedMeteor();
+
+                    if (this.prepTimer > 0 && this.meteors.length === 0) {
+                        qEl.textContent = 'Bersiap...';
+                        qEl.style.color = '#fcd34d';
+                    } else if (target) {
+                        qEl.textContent = target.question;
+                        qEl.style.color = '#ffffff';
+                    } else {
+                        qEl.textContent = 'Sentuh Batu Meteor';
+                        qEl.style.color = '#94a3b8';
+                    }
+
+                    aEl.textContent = this.currentInput === '' ? '?' : this.currentInput;
+                }
+
+                update(dt) {
+                    // 1. Update Bintang Latar
+                    for (const s of this.stars) {
+                        s.y += s.speed * dt;
+                        if (s.y > this.height) {
+                            s.y = 0;
+                            s.x = Math.random() * this.width;
+                        }
+                    }
+
+                    // 2. Update Partikel Ledakan & Percikan
+                    for (let i = this.particles.length - 1; i >= 0; i--) {
+                        const p = this.particles[i];
+                        p.x += p.vx * dt;
+                        p.y += p.vy * dt;
+                        p.life -= dt;
+                        if (p.life <= 0) this.particles.splice(i, 1);
+                    }
+
+                    if (this.isDestroyed) return;
+
+                    // 3. Jeda Persiapan Awal 2,5 Detik
+                    if (this.prepTimer > 0) {
+                        this.prepTimer -= dt;
+                        if (this.prepTimer <= 0) {
+                            this.prepTimer = 0;
+                            if (this.prepBannerEl) this.prepBannerEl.classList.add('hidden');
+                            const cfg = this.getDifficultyConfig();
+                            this.spawnMeteor(-38);
+                            this.spawnTimer = cfg.interval;
+                        }
+                        return;
+                    }
+
+                    // 4. Update Status Freeze
+                    const banner = document.getElementById(`freeze-banner-${this.playerNum}`);
+                    if (this.freezeTimer > 0) {
+                        this.freezeTimer -= dt;
+                        if (banner) banner.classList.remove('hidden');
+                    } else if (banner) {
+                        banner.classList.add('hidden');
+                    }
+
+                    // 5. Penjadwalan Kemunculan Batu Meteor Sesuai Tingkat Kesulitan
+                    const cfg = this.getDifficultyConfig();
+                    this.spawnTimer -= dt;
+                    if (this.spawnTimer <= 0) {
+                        this.spawnMeteor(-38);
+                        this.spawnTimer = cfg.interval;
+                    }
+
+                    // 6. Update Proyektil Peluru Bulat Kecil Warna Putih Melacak Sasaran
+                    for (let i = this.bullets.length - 1; i >= 0; i--) {
+                        const b = this.bullets[i];
+                        const target = this.meteors.find((m) => m.id === b.targetId);
+
+                        if (!target) {
+                            this.bullets.splice(i, 1);
+                            continue;
+                        }
+
+                        const tx = (target.xPercent / 100) * this.width;
+                        const ty = target.y;
+                        const dx = tx - b.x;
+                        const dy = ty - b.y;
+                        const dist = Math.hypot(dx, dy);
+                        const step = b.speed * dt;
+
+                        if (dist <= step + 22) {
+                            this.bullets.splice(i, 1);
+                            this.destroyMeteorByShot(target);
+                        } else {
+                            b.x += (dx / dist) * step;
+                            b.y += (dy / dist) * step;
+                        }
+                    }
+
+                    // 7. Gerakkan Batu Meteor & Deteksi Sentuhan dengan Moncong Depan Pesawat
+                    const speedMult = this.freezeTimer > 0 ? 0.25 : 1.0;
+                    const noseOffset = AppState.arenaSize === 'luas' ? 74 : 84;
+                    const meteorRadius = AppState.arenaSize === 'luas' ? 30 : 34;
+                    const noseImpactY = this.height - noseOffset - meteorRadius;
+
+                    for (let i = this.meteors.length - 1; i >= 0; i--) {
+                        const m = this.meteors[i];
+                        m.y += m.speed * speedMult * dt;
+                        if (m.el) m.el.style.top = `${m.y}px`;
+
+                        if (!m.targetedByBullet && m.y >= noseImpactY) {
+                            this.handleShipNoseCollision(m);
+                            if (this.isDestroyed) break;
+                        }
+                    }
+                }
+
+                drawFX() {
+                    if (!this.ctx) return;
+                    const ctx = this.ctx;
+                    ctx.clearRect(0, 0, this.width, this.height);
+
+                    // Bintang Latar
+                    for (const s of this.stars) {
+                        ctx.fillStyle = `rgba(255, 255, 255, ${s.alpha})`;
+                        ctx.beginPath();
+                        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    if (!this.isDestroyed) {
+                        // Garis Bidik Halus dari Moncong Pesawat ke Batu Terkunci
+                        const locked = this.getLockedMeteor();
+                        if (locked) {
+                            const noseOffset = AppState.arenaSize === 'luas' ? 74 : 84;
+                            const sx = (this.shipXPercent / 100) * this.width;
+                            const sy = this.height - noseOffset;
+                            const tx = (locked.xPercent / 100) * this.width;
+                            ctx.save();
+                            ctx.strokeStyle = this.playerNum === 1 ? 'rgba(34, 211, 238, 0.28)' : 'rgba(251, 113, 133, 0.28)';
+                            ctx.setLineDash([5, 5]);
+                            ctx.lineWidth = 2;
+                            ctx.beginPath();
+                            ctx.moveTo(sx, sy);
+                            ctx.lineTo(tx, locked.y);
+                            ctx.stroke();
+                            ctx.restore();
+                        }
+
+                        // Peluru Bulat Kecil Warna Putih Bercahaya
+                        for (const b of this.bullets) {
+                            ctx.save();
+                            // Pendar luar lembut putih-biru
+                            ctx.shadowBlur = 14;
+                            ctx.shadowColor = '#e0f2fe';
+
+                            // Jejak ekor halus peluru
+                            const grad = ctx.createLinearGradient(b.x, b.y + 18, b.x, b.y);
+                            grad.addColorStop(0, 'rgba(255, 255, 255, 0)');
+                            grad.addColorStop(1, 'rgba(255, 255, 255, 0.55)');
+                            ctx.strokeStyle = grad;
+                            ctx.lineWidth = 4;
+                            ctx.lineCap = 'round';
+                            ctx.beginPath();
+                            ctx.moveTo(b.x, b.y + 18);
+                            ctx.lineTo(b.x, b.y);
+                            ctx.stroke();
+
+                            // Lingkaran luar transparan
+                            ctx.fillStyle = 'rgba(224, 242, 254, 0.45)';
+                            ctx.beginPath();
+                            ctx.arc(b.x, b.y, b.radius + 2.5, 0, Math.PI * 2);
+                            ctx.fill();
+
+                            // Inti peluru bulat kecil warna putih solid
+                            ctx.fillStyle = '#ffffff';
+                            ctx.beginPath();
+                            ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+                            ctx.fill();
+                            ctx.restore();
+                        }
+                    }
+
+                    // Partikel Ledakan & Percikan Benturan
+                    for (const p of this.particles) {
+                        ctx.save();
+                        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+                        ctx.fillStyle = p.color;
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.restore();
+                    }
+                }
+            }
+
+            /**
+             * ================================================================
+             * 6. KONTROL UTAMA PERMAINAN, TIMER 5 MENIT, & LAYAR PEMENANG
+             * ================================================================
+             */
+            let arena1 = null;
+            let arena2 = null;
+            let lastTime = 0;
+
+            function startGame() {
+                SoundEngine.init();
+                SoundEngine.playClick();
+
+                const inp1 = document.getElementById('input-p1-name');
+                const inp2 = document.getElementById('input-p2-name');
+                AppState.p1Name = (inp1 && inp1.value.trim()) || 'Kapten 1';
+                AppState.p2Name = (inp2 && inp2.value.trim()) || 'Kapten 2';
+
+                const hudP1 = document.getElementById('hud-p1-name');
+                const hudP2 = document.getElementById('hud-p2-name');
+                const hudTopic = document.getElementById('hud-topic-label');
+                if (hudP1) hudP1.textContent = AppState.p1Name;
+                if (hudP2) hudP2.textContent = AppState.p2Name;
+                const topicObj = TOPICS.find((t) => t.id === AppState.topic);
+                if (hudTopic) hudTopic.textContent = topicObj ? topicObj.label : 'Matematika';
+
+                const scrMenu = document.getElementById('screen-menu');
+                const scrOver = document.getElementById('screen-gameover');
+                const scrGame = document.getElementById('screen-game');
+                if (scrMenu) scrMenu.classList.add('hidden');
+                if (scrOver) scrOver.classList.add('hidden');
+                if (scrGame) scrGame.classList.remove('hidden');
+
+                const isDuel = AppState.mode === 'duel';
+                const panelP2 = document.getElementById('panel-p2');
+                const hudP2Box = document.getElementById('hud-p2-box');
+                const hudSoloTopic = document.getElementById('hud-solo-topic');
+
+                if (isDuel) {
+                    if (panelP2) panelP2.classList.remove('hidden');
+                    if (hudP2Box) hudP2Box.classList.remove('hidden');
+                    if (hudSoloTopic) hudSoloTopic.classList.add('hidden');
+                } else {
+                    if (panelP2) panelP2.classList.add('hidden');
+                    if (hudP2Box) hudP2Box.classList.add('hidden');
+                    if (hudSoloTopic) hudSoloTopic.classList.remove('hidden');
+                }
+
+                buildKeypad(1, isDuel);
+                if (isDuel) buildKeypad(2, true);
+
+                if (!arena1) arena1 = new HybridPlayerArena(1);
+                arena1.reset();
+
+                if (isDuel) {
+                    if (!arena2) arena2 = new HybridPlayerArena(2);
+                    arena2.reset();
+                }
+
+                // Timer 5 Menit (300 Detik)
+                AppState.timeRemaining = 300;
+                AppState.isPlaying = true;
+                updateTimerUI();
+
+                // Mulai backsound musik antariksa sepanjang permainan berlangsung
+                SoundEngine.startBGM();
+
+                if (AppState.timerInterval) clearInterval(AppState.timerInterval);
+                AppState.timerInterval = setInterval(() => {
+                    if (!AppState.isPlaying) return;
+                    AppState.timeRemaining--;
+                    updateTimerUI();
+                    if (AppState.timeRemaining <= 0) {
+                        endGame('time', null);
+                    }
+                }, 1000);
+
+                if (AppState.rafId) cancelAnimationFrame(AppState.rafId);
+                lastTime = performance.now();
+                AppState.rafId = requestAnimationFrame(mainLoop);
+            }
+
+            function updateTimerUI() {
+                const m = Math.floor(Math.max(0, AppState.timeRemaining) / 60);
+                const s = Math.max(0, AppState.timeRemaining) % 60;
+                const text = `${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
+                const el = document.getElementById('hud-timer');
+                if (!el) return;
+                el.textContent = text;
+
+                if (AppState.timeRemaining <= 30) el.classList.add('timer-danger');
+                else el.classList.remove('timer-danger');
+            }
+
+            function mainLoop(now) {
+                if (!AppState.isPlaying) return;
+                const dt = Math.min((now - lastTime) / 1000, 0.1);
+                lastTime = now;
+
+                if (arena1) {
+                    arena1.update(dt);
+                    arena1.drawFX();
+                }
+                if (AppState.mode === 'duel' && arena2) {
+                    arena2.update(dt);
+                    arena2.drawFX();
+                }
+
+                AppState.rafId = requestAnimationFrame(mainLoop);
+            }
+
+            function handleKeypadPress(playerNum, val) {
+                if (playerNum === 1 && arena1) arena1.handleInput(val);
+                if (playerNum === 2 && arena2) arena2.handleInput(val);
+            }
+
+            function stopEngines() {
+                AppState.isPlaying = false;
+                SoundEngine.stopBGM();
+                if (AppState.timerInterval) {
+                    clearInterval(AppState.timerInterval);
+                    AppState.timerInterval = null;
+                }
+                if (AppState.rafId) {
+                    cancelAnimationFrame(AppState.rafId);
+                    AppState.rafId = null;
+                }
+            }
+
+            function quitConfirmed() {
+                toggleModal('modal-quit', false);
+                returnToMenu();
+            }
+
+            function returnToMenu() {
+                stopEngines();
+                const scrOver = document.getElementById('screen-gameover');
+                const scrGame = document.getElementById('screen-game');
+                const scrMenu = document.getElementById('screen-menu');
+                if (scrOver) scrOver.classList.add('hidden');
+                if (scrGame) scrGame.classList.add('hidden');
+                if (scrMenu) scrMenu.classList.remove('hidden');
+            }
+
+            function endGame(reason = 'time', destroyedPlayerNum = null) {
+                stopEngines();
+
+                const badge = document.getElementById('gameover-badge');
+                const headline = document.getElementById('winner-headline');
+                const box = document.getElementById('results-container');
+                if (!badge || !headline || !box) return;
+
+                box.innerHTML = '';
+                const p1Acc = arena1 && arena1.totalShots > 0 ? Math.round((arena1.correctCount / arena1.totalShots) * 100) : 0;
+
+                if (AppState.mode === 'solo') {
+                    box.className = 'results-grid solo';
+
+                    if (reason === 'destroyed') {
+                        badge.textContent = '💥 GAME OVER • PESAWAT HANCUR (5x BENTURAN)';
+                        badge.style.background = 'rgba(225, 29, 72, 0.22)';
+                        badge.style.borderColor = 'rgba(251, 113, 133, 0.65)';
+                        badge.style.color = '#fda4af';
+                        headline.textContent = `💥 GAME OVER, ${AppState.p1Name.toUpperCase()}!`;
+                        headline.style.color = '#fb7185';
+                    } else {
+                        SoundEngine.playWin();
+                        badge.textContent = '⏱️ WAKTU 05:00 SELESAI';
+                        badge.style.background = 'rgba(245, 158, 11, 0.2)';
+                        badge.style.borderColor = 'rgba(251, 191, 36, 0.55)';
+                        badge.style.color = '#fcd34d';
+                        headline.textContent = `🏆 HEBAT, ${AppState.p1Name.toUpperCase()}!`;
+                        headline.style.color = '#fde047';
+                    }
+
+                    const stars = arena1.correctCount >= 25 ? '⭐⭐⭐' : arena1.correctCount >= 12 ? '⭐⭐' : '⭐';
+
+                    box.innerHTML = `
+                        <div class="stat-card" style="border-color:${reason === 'destroyed' ? 'rgba(244,63,94,0.6)' : 'rgba(34,211,238,0.6)'};">
+                            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #1e293b; padding-bottom:8px;">
+                                <strong style="color:#67e8f9; font-size:1.05rem;">${AppState.p1Name}</strong>
+                                <span style="font-size:1.2rem;">${reason === 'destroyed' ? '💥' : stars}</span>
+                            </div>
+                            <div class="stat-row">
+                                <span style="color:#94a3b8;">Jawaban Benar:</span>
+                                <strong style="color:#34d399; font-size:1.05rem;">${arena1.correctCount} Soal</strong>
+                            </div>
+                            <div class="stat-row">
+                                <span style="color:#94a3b8;">Skor Akhir:</span>
+                                <strong style="color:#fbbf24; font-size:1.05rem;">${arena1.score} Poin</strong>
+                            </div>
+                            <div class="stat-row">
+                                <span style="color:#94a3b8;">Sisa Perisai:</span>
+                                <strong style="color:#fb7185;">${arena1.lives} / 5 Nyawa</strong>
+                            </div>
+                            <div class="stat-row">
+                                <span style="color:#94a3b8;">Akurasi Tembakan:</span>
+                                <strong style="color:#ffffff;">${p1Acc}%</strong>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    box.className = 'results-grid';
+                    const p2Acc = arena2 && arena2.totalShots > 0 ? Math.round((arena2.correctCount / arena2.totalShots) * 100) : 0;
+
+                    let p1Win = false;
+                    let p2Win = false;
+                    SoundEngine.playWin();
+
+                    if (reason === 'destroyed') {
+                        badge.textContent = '💥 PESAWAT LAWAN HANCUR • KNOCKOUT!';
+                        badge.style.background = 'rgba(225, 29, 72, 0.22)';
+                        badge.style.borderColor = 'rgba(251, 113, 133, 0.65)';
+                        badge.style.color = '#fda4af';
+                        if (destroyedPlayerNum === 1) {
+                            headline.textContent = `🏆 PEMENANG: ${AppState.p2Name.toUpperCase()}!`;
+                            p2Win = true;
+                        } else {
+                            headline.textContent = `🏆 PEMENANG: ${AppState.p1Name.toUpperCase()}!`;
+                            p1Win = true;
+                        }
+                    } else {
+                        badge.textContent = '⏱️ WAKTU 05:00 SELESAI';
+                        badge.style.background = 'rgba(245, 158, 11, 0.2)';
+                        badge.style.borderColor = 'rgba(251, 191, 36, 0.55)';
+                        badge.style.color = '#fcd34d';
+
+                        if (arena1.correctCount > arena2.correctCount) {
+                            headline.textContent = `🏆 PEMENANG: ${AppState.p1Name.toUpperCase()}!`;
+                            p1Win = true;
+                        } else if (arena2.correctCount > arena1.correctCount) {
+                            headline.textContent = `🏆 PEMENANG: ${AppState.p2Name.toUpperCase()}!`;
+                            p2Win = true;
+                        } else if (arena1.score > arena2.score) {
+                            headline.textContent = `🏆 PEMENANG: ${AppState.p1Name.toUpperCase()}!`;
+                            p1Win = true;
+                        } else if (arena2.score > arena1.score) {
+                            headline.textContent = `🏆 PEMENANG: ${AppState.p2Name.toUpperCase()}!`;
+                            p2Win = true;
+                        } else {
+                            headline.textContent = '🤝 PERTANDINGAN SERI!';
+                        }
+                    }
+                    headline.style.color = '#fde047';
+
+                    box.innerHTML = `
+                        <div class="stat-card" style="border-color:${p1Win ? '#fbbf24' : 'rgba(34,211,238,0.45)'};">
+                            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #1e293b; padding-bottom:8px;">
+                                <strong style="color:#67e8f9;">${AppState.p1Name}</strong>
+                                ${p1Win ? '<span style="padding:2px 8px; background:#fbbf24; color:#020617; font-weight:900; font-size:0.7rem; border-radius:6px;">JUARA 1</span>' : (destroyedPlayerNum === 1 ? '<span style="padding:2px 8px; background:#e11d48; color:#ffffff; font-weight:900; font-size:0.7rem; border-radius:6px;">HANCUR</span>' : '')}
+                            </div>
+                            <div class="stat-row">
+                                <span style="color:#94a3b8;">Jawaban Benar:</span>
+                                <strong style="color:#34d399;">${arena1.correctCount} Soal</strong>
+                            </div>
+                            <div class="stat-row">
+                                <span style="color:#94a3b8;">Skor Akhir:</span>
+                                <strong style="color:#fbbf24;">${arena1.score}</strong>
+                            </div>
+                            <div class="stat-row">
+                                <span style="color:#94a3b8;">Sisa Perisai:</span>
+                                <strong style="color:#fb7185;">${arena1.lives} / 5 Nyawa</strong>
+                            </div>
+                            <div class="stat-row">
+                                <span style="color:#94a3b8;">Akurasi:</span>
+                                <strong style="color:#ffffff;">${p1Acc}%</strong>
+                            </div>
+                        </div>
+
+                        <div class="stat-card" style="border-color:${p2Win ? '#fbbf24' : 'rgba(251,113,133,0.45)'};">
+                            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #1e293b; padding-bottom:8px;">
+                                <strong style="color:#fda4af;">${AppState.p2Name}</strong>
+                                ${p2Win ? '<span style="padding:2px 8px; background:#fbbf24; color:#020617; font-weight:900; font-size:0.7rem; border-radius:6px;">JUARA 1</span>' : (destroyedPlayerNum === 2 ? '<span style="padding:2px 8px; background:#e11d48; color:#ffffff; font-weight:900; font-size:0.7rem; border-radius:6px;">HANCUR</span>' : '')}
+                            </div>
+                            <div class="stat-row">
+                                <span style="color:#94a3b8;">Jawaban Benar:</span>
+                                <strong style="color:#34d399;">${arena2.correctCount} Soal</strong>
+                            </div>
+                            <div class="stat-row">
+                                <span style="color:#94a3b8;">Skor Akhir:</span>
+                                <strong style="color:#fbbf24;">${arena2.score}</strong>
+                            </div>
+                            <div class="stat-row">
+                                <span style="color:#94a3b8;">Sisa Perisai:</span>
+                                <strong style="color:#fb7185;">${arena2.lives} / 5 Nyawa</strong>
+                            </div>
+                            <div class="stat-row">
+                                <span style="color:#94a3b8;">Akurasi:</span>
+                                <strong style="color:#ffffff;">${p2Acc}%</strong>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                const scrOver = document.getElementById('screen-gameover');
+                if (scrOver) scrOver.classList.remove('hidden');
+            }
+
+            // Ekspos fungsi ke window untuk handler tombol inline
+            window.SoundEngine = SoundEngine;
+            window.selectMode = selectMode;
+            window.selectDifficulty = selectDifficulty;
+            window.selectArenaSize = selectArenaSize;
+            window.selectTopic = selectTopic;
+            window.toggleModal = toggleModal;
+            window.toggleFullscreen = toggleFullscreen;
+            window.startGame = startGame;
+            window.quitConfirmed = quitConfirmed;
+            window.returnToMenu = returnToMenu;
+
+            // Dukungan Keyboard Fisik PC untuk Pemain 1
+            window.addEventListener('keydown', (e) => {
+                if (!AppState.isPlaying) return;
+                if (e.key >= '0' && e.key <= '9') handleKeypadPress(1, e.key);
+                else if (e.key === 'Backspace' || e.key === 'Delete') handleKeypadPress(1, 'DEL');
+                else if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    handleKeypadPress(1, 'FIRE');
+                } else if (e.key === '-') handleKeypadPress(1, '-');
+            });
+
+            // Penyesuaian Otomatis saat Resize Layar
+            window.addEventListener('resize', () => {
+                if (AppState.isPlaying) {
+                    if (arena1) arena1.resize();
+                    if (AppState.mode === 'duel' && arena2) arena2.resize();
+                }
+            });
+
+            window.onload = function () {
+                initTopicsGrid();
+            };
+        })();
+    </script>
+</body>
+</html>
